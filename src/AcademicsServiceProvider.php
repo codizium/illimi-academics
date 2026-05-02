@@ -87,21 +87,21 @@ class AcademicsServiceProvider extends ServiceProvider
 
             // Examinations
             $nav->register('exams', [
-                'label' => 'Examinations',
+                'label' => 'Result',
                 'icon' => 'ri-file-edit-line',
-                'category' => 'academics',
+                'category' => 'exams',
                 'priority' => 30,
                 'roles' => ['admin', 'super-admin'],
                 'feature' => 'exam_management',
                 'children' => [
-                    ['label' => 'Exams', 'route' => 'academics.exams.index'],
-                    ['label' => 'Gradebook', 'route' => 'academics.gradebook.index'],
-                    ['label' => 'Exam Results', 'route' => 'academics.results.index'],
+                    // ['label' => 'Exams', 'route' => 'academics.exams.index'],
+                    // ['label' => 'Gradebook', 'route' => 'academics.gradebook.index'],
+                    // ['label' => 'Exam Results', 'route' => 'academics.results.index'],
                     ['label' => 'Publish Results', 'route' => 'academics.results.publish'],
                     ['label' => 'Transcripts', 'route' => 'academics.transcripts.index'],
                     ['label' => 'Check Results', 'route' => 'academics.results.check'],
                     ['label' => 'Appeals', 'route' => 'academics.appeals.index'],
-                    ['label' => 'Question Banks', 'route' => 'academics.question_banks.index'],
+                    // ['label' => 'Question Banks', 'route' => 'academics.question_banks.index'],
                 ],
             ]);
 
@@ -145,7 +145,7 @@ class AcademicsServiceProvider extends ServiceProvider
                     ['label' => 'Schemes of Work', 'route' => 'academics.scheme_of_work.index'],
                     ['label' => 'Lesson Plans', 'route' => 'academics.lesson_plans.index'],
                     ['label' => 'Gradebook', 'route' => 'academics.gradebook.index'],
-                    ['label' => 'Exams', 'route' => 'academics.exams.index'],
+                    // ['label' => 'Exams', 'route' => 'academics.exams.index'],
                 ],
             ]);
 
