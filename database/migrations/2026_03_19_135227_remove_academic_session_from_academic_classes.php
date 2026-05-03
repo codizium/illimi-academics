@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::hasColumn('illimi_classes', 'academic_session')) {
-            Schema::table('illimi_classes', function (Blueprint $table) {
-                $table->dropColumn('academic_session');
-            });
-        }
+        // if (Schema::hasColumn('illimi_classes', 'academic_session')) {
+        //     Schema::table('illimi_classes', function (Blueprint $table) {
+        //         $table->dropColumn('academic_session');
+        //     });
+        // }
     }
 
     /**
