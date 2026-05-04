@@ -42,6 +42,14 @@ class AcademicYearMiddleware
 
         // dd($request->route()->getName(), $this->scopedRoutePatterns);
 
+        $mainHost = parse_url(config('app.url'), PHP_URL_HOST);
+        $currentHost = $request->getHost();
+
+        // Bypass for main SaaS domain since it doesn't have an organization or academic years
+        if ($currentHost === $mainHost) {
+            return $next($request);
+        }
+
         $orgID = $this->organization?->id ?? null;
         if (!$orgID) {
             abort(401, 'Unauthorized request');
