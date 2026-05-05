@@ -30,6 +30,7 @@ class SchemeOfWorkResource extends JsonResource
             'remarks' => $this->remarks,
             'status' => $this->status,
             'attachments' => $this->whenLoaded('attachments'),
+            'lesson_plans' => $this->whenLoaded('lessonPlans', fn () => LessonPlanResource::collection($this->lessonPlans)),
             'lesson_plans_count' => $this->whenCounted('lessonPlans'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

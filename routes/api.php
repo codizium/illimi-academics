@@ -16,6 +16,7 @@ use Illimi\Academics\Controllers\V1\QuestionBankController;
 use Illimi\Academics\Controllers\V1\QuestionController;
 use Illimi\Academics\Controllers\V1\ResultController;
 use Illimi\Academics\Controllers\V1\SchemeOfWorkController;
+use Illimi\Academics\Controllers\V1\StudyMaterialController;
 use Illimi\Academics\Controllers\V1\SubjectController;
 use Illimi\Academics\Controllers\V1\TranscriptController;
 use Illuminate\Support\Facades\Route;
@@ -58,4 +59,6 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organizat
     Route::put('appeals/{id}/resolve', [GradeAppealController::class, 'resolve'])->name('v1.academics.appeals.resolve');
     Route::apiResource('schemes-of-work', SchemeOfWorkController::class)->names('v1.academics.schemes_of_work');
     Route::apiResource('lesson-plans', LessonPlanController::class)->names('v1.academics.lesson_plans');
+
+    Route::get('study-materials', [StudyMaterialController::class, 'index'])->name('v1.academics.study_materials.index');
 });
