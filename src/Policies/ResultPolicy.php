@@ -18,7 +18,7 @@ class ResultPolicy
 
     public function view($user, Result $result): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

@@ -13,6 +13,5 @@ class ExamAutoGraded
 
     public function __construct(
         public ExamAttempt $attempt
-    ) {
-    }
+    ) {}
 }

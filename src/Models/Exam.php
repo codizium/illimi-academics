@@ -3,8 +3,10 @@
 namespace Illimi\Academics\Models;
 
 use Codizium\Core\Models\BaseModel;
+use Codizium\Core\Models\User;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
+use Illimi\Academics\Database\Factories\ExamFactory;
 use Illimi\Academics\Enums\ExamStatusEnum;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -70,7 +72,7 @@ class Exam extends BaseModel
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(\Codizium\Core\Models\User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function attempts(): HasMany
@@ -80,6 +82,6 @@ class Exam extends BaseModel
 
     protected static function newFactory()
     {
-        return \Illimi\Academics\Database\Factories\ExamFactory::new();
+        return ExamFactory::new();
     }
 }

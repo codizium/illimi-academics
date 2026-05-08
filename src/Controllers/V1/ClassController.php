@@ -16,14 +16,14 @@ class ClassController extends BaseController
     public function __construct(
         protected ClassService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/classes",
      *     summary="List classes",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Classes retrieved")
      * )
      */
@@ -35,7 +35,6 @@ class ClassController extends BaseController
             ...$request->only(['id', 'name', 'section_id', 'classroom_id', 'class_teacher_id']),
         ], fn ($value) => $value !== null && $value !== '');
 
-
         $classes = $this->service->list($filters, $perPage);
 
         return $this->response->success(ClassResource::collection($classes), 'Classes retrieved successfully');
@@ -46,6 +45,7 @@ class ClassController extends BaseController
      *     path="/api/v1/academics/classes",
      *     summary="Create class",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Class created")
      * )
      */

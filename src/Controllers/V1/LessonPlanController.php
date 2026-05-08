@@ -4,10 +4,12 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Requests\StoreLessonPlanRequest;
 use Illimi\Academics\Requests\UpdateLessonPlanRequest;
 use Illimi\Academics\Resources\LessonPlanResource;
 use Illimi\Academics\Services\LessonPlanService;
+use Illimi\Staff\Models\Staff;
 use Illuminate\Http\Request;
 
 class LessonPlanController extends BaseController
@@ -35,10 +37,10 @@ class LessonPlanController extends BaseController
         if (empty($data['teacher_id'])) {
             $user = auth()->user();
             if ($user?->hasRole('teacher')) {
-                $data['teacher_id'] = \Illimi\Staff\Models\Staff::where('user_id', $user->id)->first()?->id;
+                $data['teacher_id'] = Staff::where('user_id', $user->id)->first()?->id;
             } else {
                 // If admin, default to the scheme of work's teacher if available
-                $scheme = \Illimi\Academics\Models\SchemeOfWork::find($data['scheme_of_work_id']);
+                $scheme = SchemeOfWork::find($data['scheme_of_work_id']);
                 $data['teacher_id'] = $scheme?->teacher_id;
             }
         }

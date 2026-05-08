@@ -14,15 +14,15 @@ class GradeAppealService
     {
         $query = GradeAppeal::query()->with(['student', 'result.student', 'result.academicClass']);
 
-        if (!empty($filters['student_id'])) {
+        if (! empty($filters['student_id'])) {
             $query->where('student_id', $filters['student_id']);
         }
 
-        if (!empty($filters['result_id'])) {
+        if (! empty($filters['result_id'])) {
             $query->where('result_id', $filters['result_id']);
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 

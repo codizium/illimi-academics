@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignUuid('organization_id')->index();
             $table->uuid('scheme_of_work_id')->index();
             $table->uuid('teacher_id')->nullable()->index();
-            
+
             $table->date('date');
             $table->integer('duration_minutes')->default(40);
             $table->string('topic');
@@ -23,13 +23,13 @@ return new class extends Migration
             $table->text('evaluation')->nullable();
             $table->text('conclusion')->nullable();
             $table->text('teaching_aids')->nullable();
-            
+
             $table->enum('status', ['draft', 'ready', 'completed'])->default('draft');
             $table->boolean('is_completed')->default(false);
-            
+
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->foreign('scheme_of_work_id')->references('id')->on('illimi_schemes_of_work')->onDelete('cascade');
             $table->foreign('teacher_id')->references('id')->on('illimi_staff')->onDelete('set null');
         });

@@ -4,10 +4,10 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illimi\Academics\Resources\SchemeOfWorkResource;
 use Illimi\Academics\Services\StudyMaterialService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudyMaterialController extends BaseController
 {
@@ -41,4 +41,3 @@ class StudyMaterialController extends BaseController
         ], 'Study materials retrieved successfully.');
     }
 }
-

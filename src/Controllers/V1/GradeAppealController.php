@@ -9,24 +9,25 @@ use Illimi\Academics\Requests\ResolveGradeAppealRequest;
 use Illimi\Academics\Requests\StoreGradeAppealRequest;
 use Illimi\Academics\Resources\GradeAppealResource;
 use Illimi\Academics\Services\GradeAppealService;
+use Illuminate\Http\Request;
 
 class GradeAppealController extends BaseController
 {
     public function __construct(
         protected GradeAppealService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/appeals",
      *     summary="List grade appeals",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Appeals retrieved")
      * )
      */
-    public function index(\Illuminate\Http\Request $request)
+    public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
@@ -45,6 +46,7 @@ class GradeAppealController extends BaseController
      *     path="/api/v1/academics/appeals",
      *     summary="Submit grade appeal",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Appeal submitted")
      * )
      */
@@ -73,6 +75,7 @@ class GradeAppealController extends BaseController
      *     path="/api/v1/academics/appeals/{id}/resolve",
      *     summary="Resolve grade appeal",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Appeal resolved")
      * )
      */

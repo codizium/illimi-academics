@@ -6,6 +6,7 @@ use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\AcademicYear;
 use Illimi\Students\Models\Student;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class PromotionWebController extends AcademicsWebController
 {
@@ -28,6 +29,6 @@ class PromotionWebController extends AcademicsWebController
                 ->get();
         }
 
-        return \Inertia\Inertia::render('Academics/Promotion', compact('classes', 'academicYears', 'students'));
+        return Inertia::render('Academics/Promotion', compact('classes', 'academicYears', 'students'));
     }
 }

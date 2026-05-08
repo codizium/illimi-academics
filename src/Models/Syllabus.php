@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Syllabus extends BaseModel
 {
-    use BelongsToOrganization, HasCuid, SoftDeletes, HasAttachment;
+    use BelongsToOrganization, HasAttachment, HasCuid, SoftDeletes;
 
     protected $table = 'illimi_syllabi';
 

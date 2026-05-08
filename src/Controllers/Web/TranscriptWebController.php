@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\Web;
 
 use Illimi\Academics\Models\Transcript;
 use Illimi\Students\Models\Student;
+use Inertia\Inertia;
 
 class TranscriptWebController extends AcademicsWebController
 {
@@ -15,6 +16,6 @@ class TranscriptWebController extends AcademicsWebController
             ->latest('generated_at')
             ->paginate(20);
 
-        return \Inertia\Inertia::render('Academics/Transcripts', compact('students', 'transcripts'));
+        return Inertia::render('Academics/Transcripts', compact('students', 'transcripts'));
     }
 }

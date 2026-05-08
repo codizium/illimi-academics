@@ -20,7 +20,7 @@ class ClassResource extends JsonResource
                     'name' => $this->section->name,
                 ];
             }),
-            'section_name' => $this->whenLoaded('section', fn() => $this->section->name),
+            'section_name' => $this->whenLoaded('section', fn () => $this->section->name),
             'classroom_id' => $this->classroom_id,
             'classroom' => $this->whenLoaded('classroom', function () {
                 return [
@@ -29,7 +29,7 @@ class ClassResource extends JsonResource
                     'location' => $this->classroom->location,
                 ];
             }),
-            'classroom_name' => $this->whenLoaded('classroom', fn() => $this->classroom->name),
+            'classroom_name' => $this->whenLoaded('classroom', fn () => $this->classroom->name),
             'class_teacher_id' => $this->class_teacher_id,
             'class_teacher' => $this->whenLoaded('classTeacher', function () {
                 return [
@@ -39,7 +39,7 @@ class ClassResource extends JsonResource
                     'email' => $this->classTeacher->email ?? null,
                 ];
             }),
-            'class_teacher_name' => $this->whenLoaded('classTeacher', fn() => trim(($this->classTeacher->first_name ?? '') . ' ' . ($this->classTeacher->last_name ?? ''))),
+            'class_teacher_name' => $this->whenLoaded('classTeacher', fn () => trim(($this->classTeacher->first_name ?? '').' '.($this->classTeacher->last_name ?? ''))),
             'capacity' => $this->capacity,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

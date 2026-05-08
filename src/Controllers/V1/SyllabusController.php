@@ -16,14 +16,14 @@ class SyllabusController extends BaseController
     public function __construct(
         protected SyllabusService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/syllabi",
      *     summary="List syllabi",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Syllabi retrieved")
      * )
      */
@@ -45,6 +45,7 @@ class SyllabusController extends BaseController
      *     path="/api/v1/academics/syllabi",
      *     summary="Create syllabus",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Syllabus created")
      * )
      */
@@ -62,7 +63,7 @@ class SyllabusController extends BaseController
     {
         $syllabus = $this->service->findById($id);
 
-        if (!$syllabus) {
+        if (! $syllabus) {
             return $this->response->error('Syllabus not found', 404);
         }
 
@@ -89,7 +90,7 @@ class SyllabusController extends BaseController
         $syllabus = $this->service->findById($id);
         $deleted = $this->service->delete($id);
 
-        if (!$deleted) {
+        if (! $deleted) {
             return $this->response->error('Syllabus not found', 404);
         }
 

@@ -14,6 +14,7 @@ use Illimi\Academics\Models\Exam;
 use Illimi\Academics\Models\Result;
 use Illimi\Academics\Policies\ExamPolicy;
 use Illimi\Academics\Policies\ResultPolicy;
+use Illimi\IllimiCore\Facades\IllimiCore;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -25,7 +26,7 @@ class AcademicsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/illimi-academics.php', 'illimi-academics');
 
         $this->app->singleton('illimi-academics', function () {
-            return new IllimiAcademics();
+            return new IllimiAcademics;
         });
     }
 
@@ -61,8 +62,8 @@ class AcademicsServiceProvider extends ServiceProvider
 
     protected function registerMenu()
     {
-        if (class_exists(\Illimi\IllimiCore\Facades\IllimiCore::class)) {
-            $nav = \Illimi\IllimiCore\Facades\IllimiCore::navigation();
+        if (class_exists(IllimiCore::class)) {
+            $nav = IllimiCore::navigation();
 
             // Classes & Academics
             $nav->register('classes', [

@@ -1,4 +1,5 @@
 <?php
+
 namespace Illimi\Academics\Models;
 
 use Codizium\Core\Models\BaseModel;

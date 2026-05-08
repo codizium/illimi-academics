@@ -18,19 +18,19 @@ class SyllabusPolicy
 
     public function view($user, Syllabus $syllabus): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
-        
+
         if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(self::STAFF_ROLES)) {
             return true;
         }
-        
+
         // Students can only view published syllabi
         if ($user->hasRole('student')) {
             return (bool) $syllabus->is_published;
         }
-        
+
         return false;
     }
 

@@ -14,9 +14,7 @@ class AutoGradeExamJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public string $attemptId)
-    {
-    }
+    public function __construct(public string $attemptId) {}
 
     public function handle(GradingService $gradingService): void
     {

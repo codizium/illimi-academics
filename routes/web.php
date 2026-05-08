@@ -1,15 +1,16 @@
 <?php
 
+use Illimi\Academics\Controllers\Web\AcademicSettingsWebController;
 use Illimi\Academics\Controllers\Web\AcademicTermWebController;
 use Illimi\Academics\Controllers\Web\AcademicYearWebController;
 use Illimi\Academics\Controllers\Web\AppealWebController;
 use Illimi\Academics\Controllers\Web\BarcodeWebController;
 use Illimi\Academics\Controllers\Web\CertificateWebController;
-use Illimi\Academics\Controllers\Web\ClassWebController;
 use Illimi\Academics\Controllers\Web\ClassroomWebController;
+use Illimi\Academics\Controllers\Web\ClassWebController;
 use Illimi\Academics\Controllers\Web\ExamWebController;
-use Illimi\Academics\Controllers\Web\GradeScaleWebController;
 use Illimi\Academics\Controllers\Web\GradebookWebController;
+use Illimi\Academics\Controllers\Web\GradeScaleWebController;
 use Illimi\Academics\Controllers\Web\LessonPlanWebController;
 use Illimi\Academics\Controllers\Web\PromotionWebController;
 use Illimi\Academics\Controllers\Web\QuestionBankWebController;
@@ -34,7 +35,7 @@ Route::middleware(['web', 'auth', 'organization'])
     ->prefix('academics')
     ->name('academics.')
     ->group(function () {
-        Route::get('/settings', [\Illimi\Academics\Controllers\Web\AcademicSettingsWebController::class, 'index'])->name('settings');
+        Route::get('/settings', [AcademicSettingsWebController::class, 'index'])->name('settings');
         Route::resource('classes', ClassWebController::class)->only(['index']);
         Route::resource('classrooms', ClassroomWebController::class)->only(['index']);
         Route::resource('sections', SectionWebController::class)->only(['index']);

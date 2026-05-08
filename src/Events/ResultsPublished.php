@@ -10,13 +10,8 @@ class ResultsPublished
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    /**
-     * @param array $resultIds
-     * @param string $publishedBy
-     */
     public function __construct(
         public array $resultIds,
         public string $publishedBy
-    ) {
-    }
+    ) {}
 }

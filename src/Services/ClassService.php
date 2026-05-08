@@ -11,12 +11,11 @@ class ClassService
     {
         $query = AcademicClass::query();
 
-        if (!empty($filters['level'])) {
+        if (! empty($filters['level'])) {
             $query->where('level', $filters['level']);
         }
 
         $query->where($filters)->with('section');
-
 
         return $query->latest()->paginate($perPage);
     }
@@ -30,7 +29,7 @@ class ClassService
     {
         $class = AcademicClass::find($id);
 
-        if (!$class) {
+        if (! $class) {
             return null;
         }
 
@@ -50,7 +49,7 @@ class ClassService
     {
         $class = AcademicClass::find($id);
 
-        if (!$class) {
+        if (! $class) {
             return false;
         }
 

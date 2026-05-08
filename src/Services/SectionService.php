@@ -23,7 +23,7 @@ class SectionService
     {
         $section = Section::find($id);
 
-        if (!$section) {
+        if (! $section) {
             return null;
         }
 
@@ -41,7 +41,7 @@ class SectionService
     {
         $section = Section::find($id);
 
-        if (!$section) {
+        if (! $section) {
             return false;
         }
 

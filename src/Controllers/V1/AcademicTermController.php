@@ -18,14 +18,14 @@ class AcademicTermController extends BaseController
     public function __construct(
         protected AcademicTermService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/terms",
      *     summary="List academic terms",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Terms retrieved")
      * )
      */
@@ -47,6 +47,7 @@ class AcademicTermController extends BaseController
      *     path="/api/v1/academics/terms",
      *     summary="Create academic term",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Term created")
      * )
      */
@@ -65,6 +66,7 @@ class AcademicTermController extends BaseController
      *     path="/api/v1/academics/terms/{id}",
      *     summary="Show academic term",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Term retrieved")
      * )
      */
@@ -84,6 +86,7 @@ class AcademicTermController extends BaseController
      *     path="/api/v1/academics/terms/{id}",
      *     summary="Update academic term",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Term updated")
      * )
      */

@@ -6,6 +6,7 @@ use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\Exam;
 use Illimi\Academics\Models\ExamAttempt;
 use Illimi\Academics\Models\Subject;
+use Inertia\Inertia;
 
 class ExamWebController extends AcademicsWebController
 {
@@ -21,7 +22,7 @@ class ExamWebController extends AcademicsWebController
             ->get();
         $classes = $this->queryFor(AcademicClass::class)->with('section')->orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Academics/Exams', compact('exams', 'subjects', 'classes'));
+        return Inertia::render('Academics/Exams', compact('exams', 'subjects', 'classes'));
     }
 
     public function create()
@@ -32,7 +33,7 @@ class ExamWebController extends AcademicsWebController
             ->get();
         $classes = $this->queryFor(AcademicClass::class)->with('section')->orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Academics/ExamAdd', compact('subjects', 'classes'));
+        return Inertia::render('Academics/ExamAdd', compact('subjects', 'classes'));
     }
 
     public function attempts()
@@ -42,13 +43,13 @@ class ExamWebController extends AcademicsWebController
             ->latest()
             ->get();
 
-        return \Inertia\Inertia::render('Academics/ExamAttempts', compact('attempts'));
+        return Inertia::render('Academics/ExamAttempts', compact('attempts'));
     }
 
     public function itemAnalysis()
     {
         $exams = $this->queryFor(Exam::class)->orderByDesc('starts_at')->get();
 
-        return \Inertia\Inertia::render('Academics/ItemAnalysis', compact('exams'));
+        return Inertia::render('Academics/ItemAnalysis', compact('exams'));
     }
 }

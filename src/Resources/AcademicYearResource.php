@@ -20,7 +20,7 @@ class AcademicYearResource extends JsonResource
             'terms_count' => $this->whenCounted('terms'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
-            'terms' => $this->terms
+            'terms' => $this->terms,
         ];
     }
 }

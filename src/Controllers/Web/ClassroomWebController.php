@@ -3,7 +3,6 @@
 namespace Illimi\Academics\Controllers\Web;
 
 use Illimi\Academics\Models\Classroom;
-
 use Inertia\Inertia;
 
 class ClassroomWebController extends AcademicsWebController

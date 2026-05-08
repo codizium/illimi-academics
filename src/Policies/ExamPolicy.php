@@ -18,7 +18,7 @@ class ExamPolicy
 
     public function view($user, Exam $exam): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
         // Staff can always view
@@ -29,6 +29,7 @@ class ExamPolicy
         if ($user->hasRole('student')) {
             return $exam->class_id && $user->student?->class_id === $exam->class_id;
         }
+
         return false;
     }
 
@@ -40,13 +41,14 @@ class ExamPolicy
 
     public function start($user, Exam $exam): bool
     {
-        if (!$user) {
+        if (! $user) {
             return false;
         }
         // Only students can sit an exam
         if ($user->hasRole('student')) {
             return $exam->class_id && $user->student?->class_id === $exam->class_id;
         }
+
         return false;
     }
 }

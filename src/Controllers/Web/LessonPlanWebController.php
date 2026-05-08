@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\Web;
 use Illimi\Academics\Models\LessonPlan;
 use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Models\Syllabus;
+use Illimi\Staff\Models\Staff;
 use Inertia\Inertia;
 
 class LessonPlanWebController extends AcademicsWebController
@@ -26,7 +27,7 @@ class LessonPlanWebController extends AcademicsWebController
             ->orderBy('title')
             ->get();
 
-        $staff = $this->queryFor(\Illimi\Staff\Models\Staff::class)
+        $staff = $this->queryFor(Staff::class)
             ->orderBy('first_name')
             ->get();
 

@@ -2,6 +2,7 @@
 
 namespace Illimi\Academics\Controllers\Web;
 
+use Illimi\Staff\Models\Staff;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -55,6 +56,6 @@ abstract class AcademicsWebController
 
     protected function staffId(): ?string
     {
-        return \Illimi\Staff\Models\Staff::where('user_id', auth()->id())->first()?->id;
+        return Staff::where('user_id', auth()->id())->first()?->id;
     }
 }

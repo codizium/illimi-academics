@@ -18,14 +18,14 @@ class AcademicYearController extends BaseController
     public function __construct(
         protected AcademicYearService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/academic-years",
      *     summary="List academic years",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Academic years retrieved")
      * )
      */
@@ -35,7 +35,7 @@ class AcademicYearController extends BaseController
         $filters = array_filter([
             'status' => $request->query('status'),
             'name' => $request->query('name'),
-        ], fn($value) => $value !== null && $value !== '');
+        ], fn ($value) => $value !== null && $value !== '');
 
         $years = $this->service->list($filters, $perPage);
 
@@ -47,6 +47,7 @@ class AcademicYearController extends BaseController
      *     path="/api/v1/academics/academic-years",
      *     summary="Create academic year",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Academic year created")
      * )
      */
@@ -65,6 +66,7 @@ class AcademicYearController extends BaseController
      *     path="/api/v1/academics/academic-years/{id}",
      *     summary="Show academic year",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Academic year retrieved")
      * )
      */
@@ -72,7 +74,7 @@ class AcademicYearController extends BaseController
     {
         $year = $this->service->findById($id);
 
-        if (!$year) {
+        if (! $year) {
             return $this->response->error('Academic year not found', 404);
         }
 
@@ -84,6 +86,7 @@ class AcademicYearController extends BaseController
      *     path="/api/v1/academics/academic-years/{id}",
      *     summary="Update academic year",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Academic year updated")
      * )
      */
@@ -92,7 +95,7 @@ class AcademicYearController extends BaseController
         $existing = $this->service->findById($id);
         $year = $this->service->update($id, $request->validated());
 
-        if (!$year) {
+        if (! $year) {
             return $this->response->error('Academic year not found', 404);
         }
 
@@ -112,7 +115,7 @@ class AcademicYearController extends BaseController
         $year = $this->service->findById($id);
         $deleted = $this->service->delete($id);
 
-        if (!$deleted) {
+        if (! $deleted) {
             return $this->response->error('Academic year not found', 404);
         }
 

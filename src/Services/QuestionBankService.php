@@ -94,19 +94,19 @@ class QuestionBankService
     {
         $query = Question::query()->with(['questionBank', 'subject']);
 
-        if (!empty($filters['question_bank_id'])) {
+        if (! empty($filters['question_bank_id'])) {
             $query->where('question_bank_id', $filters['question_bank_id']);
         }
 
-        if (!empty($filters['subject_id'])) {
+        if (! empty($filters['subject_id'])) {
             $query->where('subject_id', $filters['subject_id']);
         }
 
-        if (!empty($filters['difficulty'])) {
+        if (! empty($filters['difficulty'])) {
             $query->where('difficulty', $filters['difficulty']);
         }
 
-        if (!empty($filters['type'])) {
+        if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);
         }
 

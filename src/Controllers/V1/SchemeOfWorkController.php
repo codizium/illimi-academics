@@ -4,10 +4,12 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Illimi\Academics\Models\Syllabus;
 use Illimi\Academics\Requests\StoreSchemeOfWorkRequest;
 use Illimi\Academics\Requests\UpdateSchemeOfWorkRequest;
 use Illimi\Academics\Resources\SchemeOfWorkResource;
 use Illimi\Academics\Services\SchemeOfWorkService;
+use Illimi\Staff\Models\Staff;
 use Illuminate\Http\Request;
 
 class SchemeOfWorkController extends BaseController
@@ -30,15 +32,15 @@ class SchemeOfWorkController extends BaseController
     public function store(StoreSchemeOfWorkRequest $request)
     {
         $data = $request->validated();
-        
+
         // If teacher_id is not provided, try to default it
         if (empty($data['teacher_id'])) {
             $user = auth()->user();
             if ($user?->hasRole('teacher')) {
-                $data['teacher_id'] = \Illimi\Staff\Models\Staff::where('user_id', $user->id)->first()?->id;
+                $data['teacher_id'] = Staff::where('user_id', $user->id)->first()?->id;
             } else {
                 // If admin, default to the subject's teacher if available
-                $syllabus = \Illimi\Academics\Models\Syllabus::with('subject.teachers')->find($data['syllabus_id']);
+                $syllabus = Syllabus::with('subject.teachers')->find($data['syllabus_id']);
                 $data['teacher_id'] = $syllabus?->subject?->teachers->first()?->id;
             }
         }

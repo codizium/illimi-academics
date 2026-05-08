@@ -2,8 +2,8 @@
 
 namespace Illimi\Academics\Events;
 
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -13,7 +13,9 @@ class AcademicEntityChanged implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public readonly string $entity;
+
     public readonly string $action;
+
     public readonly array $payload;
 
     public function __construct(string $entity, string $action, array $payload)

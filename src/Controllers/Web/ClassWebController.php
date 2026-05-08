@@ -7,6 +7,7 @@ use Illimi\Academics\Models\Classroom;
 use Illimi\Academics\Models\Section;
 use Illimi\Staff\Models\Staff;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ClassWebController extends AcademicsWebController
 {
@@ -30,13 +31,12 @@ class ClassWebController extends AcademicsWebController
         $classrooms = $this->queryFor(Classroom::class)
             ->orderBy('name')
             ->get();
-            
 
-        return \Inertia\Inertia::render('Academics/Classes', [
+        return Inertia::render('Academics/Classes', [
             'classes' => $classes,
             'teachers' => $teachers,
             'sections' => $sections,
-            'classrooms' => $classrooms
+            'classrooms' => $classrooms,
         ]);
     }
 }

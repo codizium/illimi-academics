@@ -23,7 +23,7 @@ class ClassroomService
     {
         $classroom = Classroom::find($id);
 
-        if (!$classroom) {
+        if (! $classroom) {
             return null;
         }
 
@@ -43,7 +43,7 @@ class ClassroomService
     {
         $classroom = Classroom::find($id);
 
-        if (!$classroom) {
+        if (! $classroom) {
             return false;
         }
 

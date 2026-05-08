@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (!Schema::hasTable('illimi_gradebook_entries'))&&Schema::create('illimi_gradebook_entries', function (Blueprint $table) {
+        (! Schema::hasTable('illimi_gradebook_entries')) && Schema::create('illimi_gradebook_entries', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('organization_id');
             $table->uuid('student_id');

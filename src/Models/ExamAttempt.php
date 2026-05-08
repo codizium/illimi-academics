@@ -5,6 +5,7 @@ namespace Illimi\Academics\Models;
 use Codizium\Core\Models\BaseModel;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
+use Illimi\Students\Models\Student;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -49,7 +50,7 @@ class ExamAttempt extends BaseModel
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(\Illimi\Students\Models\Student::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     public function answers(): HasMany

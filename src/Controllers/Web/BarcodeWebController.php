@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\Web;
 
 use Illimi\Academics\Models\AcademicClass;
 use Illimi\Students\Models\Student;
+use Inertia\Inertia;
 
 class BarcodeWebController extends AcademicsWebController
 {
@@ -19,6 +20,6 @@ class BarcodeWebController extends AcademicsWebController
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return \Inertia\Inertia::render('Academics/Barcodes', compact('students', 'classes'));
+        return Inertia::render('Academics/Barcodes', compact('students', 'classes'));
     }
 }

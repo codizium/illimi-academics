@@ -9,24 +9,25 @@ use Illimi\Academics\Requests\StoreQuestionRequest;
 use Illimi\Academics\Requests\UpdateQuestionRequest;
 use Illimi\Academics\Resources\QuestionResource;
 use Illimi\Academics\Services\QuestionBankService;
+use Illuminate\Http\Request;
 
 class QuestionController extends BaseController
 {
     public function __construct(
         protected QuestionBankService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/questions",
      *     summary="List questions",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Questions retrieved")
      * )
      */
-    public function index(\Illuminate\Http\Request $request)
+    public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
@@ -46,6 +47,7 @@ class QuestionController extends BaseController
      *     path="/api/v1/academics/questions",
      *     summary="Create question",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Question created")
      * )
      */

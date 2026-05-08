@@ -3,6 +3,7 @@
 namespace Illimi\Academics\Models;
 
 use Codizium\Core\Models\BaseModel;
+use Codizium\Core\Models\User;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,7 +45,7 @@ class QuestionBank extends BaseModel
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(\Codizium\Core\Models\User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function questions(): HasMany

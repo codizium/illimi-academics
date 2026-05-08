@@ -6,12 +6,13 @@ use Codizium\Core\Models\BaseModel;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasAttachment;
 use Codizium\Core\Traits\HasCuid;
+use Illimi\Staff\Models\Staff;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LessonPlan extends BaseModel
 {
-    use BelongsToOrganization, HasCuid, SoftDeletes, HasAttachment;
+    use BelongsToOrganization, HasAttachment, HasCuid, SoftDeletes;
 
     protected $table = 'illimi_lesson_plans';
 
@@ -52,6 +53,6 @@ class LessonPlan extends BaseModel
 
     public function teacher(): BelongsTo
     {
-        return $this->belongsTo(\Illimi\Staff\Models\Staff::class, 'teacher_id');
+        return $this->belongsTo(Staff::class, 'teacher_id');
     }
 }

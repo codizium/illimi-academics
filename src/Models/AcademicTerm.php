@@ -11,9 +11,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AcademicTerm extends BaseModel
 {
-    use BelongsToOrganization, HasCuid, SoftDeletes, HasAcademicYear;
+    use BelongsToOrganization, HasAcademicYear, HasCuid, SoftDeletes;
 
     protected $table = 'illimi_academic_terms';
+
     protected $academic_year_field = 'academic_year_id';
 
     protected $fillable = [

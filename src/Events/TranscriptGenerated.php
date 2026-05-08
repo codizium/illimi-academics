@@ -13,6 +13,5 @@ class TranscriptGenerated
 
     public function __construct(
         public Transcript $transcript
-    ) {
-    }
+    ) {}
 }

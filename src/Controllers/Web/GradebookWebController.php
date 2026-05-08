@@ -7,6 +7,7 @@ use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\GradebookEntry;
 use Illimi\Academics\Models\Subject;
 use Illimi\Students\Models\Student;
+use Inertia\Inertia;
 
 class GradebookWebController extends AcademicsWebController
 {
@@ -21,7 +22,7 @@ class GradebookWebController extends AcademicsWebController
         $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
         $components = GradeComponentEnum::cases();
 
-        return \Inertia\Inertia::render('Academics/Gradebook/Index', compact('entries', 'students', 'subjects', 'classes', 'components'));
+        return Inertia::render('Academics/Gradebook/Index', compact('entries', 'students', 'subjects', 'classes', 'components'));
     }
 
     public function create()
@@ -31,6 +32,6 @@ class GradebookWebController extends AcademicsWebController
         $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
         $components = GradeComponentEnum::cases();
 
-        return \Inertia\Inertia::render('Academics/Gradebook/Add', compact('students', 'subjects', 'classes', 'components'));
+        return Inertia::render('Academics/Gradebook/Add', compact('students', 'subjects', 'classes', 'components'));
     }
 }

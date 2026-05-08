@@ -16,9 +16,7 @@ class GenerateTranscriptPdfJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public string $transcriptId)
-    {
-    }
+    public function __construct(public string $transcriptId) {}
 
     public function handle(TranscriptPdfGenerator $generator): void
     {

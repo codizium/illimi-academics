@@ -16,7 +16,7 @@ class ClassroomResource extends JsonResource
             'capacity' => $this->capacity,
             'location' => $this->location,
             'description' => $this->description,
-            'classes_count' => $this->academic_classes_count ?? $this->whenLoaded('academicClasses', fn() => $this->academicClasses->count()),
+            'classes_count' => $this->academic_classes_count ?? $this->whenLoaded('academicClasses', fn () => $this->academicClasses->count()),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

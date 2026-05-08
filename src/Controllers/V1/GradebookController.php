@@ -4,8 +4,8 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
-use Illimi\Academics\Exceptions\GradeWeightingException;
 use Illimi\Academics\Events\AcademicEntityChanged;
+use Illimi\Academics\Exceptions\GradeWeightingException;
 use Illimi\Academics\Requests\StoreGradebookEntryRequest;
 use Illimi\Academics\Requests\UpdateGradebookEntryRequest;
 use Illimi\Academics\Resources\GradebookEntryResource;
@@ -17,14 +17,14 @@ class GradebookController extends BaseController
     public function __construct(
         protected GradebookService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/gradebook",
      *     summary="List gradebook entries",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Gradebook entries retrieved")
      * )
      */
@@ -49,6 +49,7 @@ class GradebookController extends BaseController
      *     path="/api/v1/academics/gradebook",
      *     summary="Create or update gradebook entry",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Gradebook entry saved")
      * )
      */

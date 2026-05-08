@@ -13,9 +13,7 @@ class RunItemAnalysisJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public string $examId)
-    {
-    }
+    public function __construct(public string $examId) {}
 
     public function handle(ItemAnalysisService $itemAnalysisService): void
     {

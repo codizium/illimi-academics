@@ -6,13 +6,14 @@ use Codizium\Core\Models\BaseModel;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasAttachment;
 use Codizium\Core\Traits\HasCuid;
+use Illimi\Staff\Models\Staff;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SchemeOfWork extends BaseModel
 {
-    use BelongsToOrganization, HasCuid, SoftDeletes, HasAttachment;
+    use BelongsToOrganization, HasAttachment, HasCuid, SoftDeletes;
 
     protected $table = 'illimi_schemes_of_work';
 
@@ -65,7 +66,7 @@ class SchemeOfWork extends BaseModel
 
     public function teacher(): BelongsTo
     {
-        return $this->belongsTo(\Illimi\Staff\Models\Staff::class, 'teacher_id');
+        return $this->belongsTo(Staff::class, 'teacher_id');
     }
 
     public function classroom(): BelongsTo

@@ -13,6 +13,5 @@ class ExamStarted
 
     public function __construct(
         public ExamAttempt $attempt
-    ) {
-    }
+    ) {}
 }

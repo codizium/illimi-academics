@@ -21,23 +21,23 @@ class ExamService
     {
         $query = Exam::query()->with(['subject', 'academicClass']);
 
-        if (!empty($filters['class_id'])) {
+        if (! empty($filters['class_id'])) {
             $query->where('class_id', $filters['class_id']);
         }
 
-        if (!empty($filters['subject_id'])) {
+        if (! empty($filters['subject_id'])) {
             $query->where('subject_id', $filters['subject_id']);
         }
 
-        if (!empty($filters['academic_session'])) {
+        if (! empty($filters['academic_session'])) {
             $query->where('academic_session', $filters['academic_session']);
         }
 
-        if (!empty($filters['term'])) {
+        if (! empty($filters['term'])) {
             $query->where('term', $filters['term']);
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
@@ -180,15 +180,15 @@ class ExamService
     {
         $query = ExamAttempt::query();
 
-        if (!empty($filters['exam_id'])) {
+        if (! empty($filters['exam_id'])) {
             $query->where('exam_id', $filters['exam_id']);
         }
 
-        if (!empty($filters['student_id'])) {
+        if (! empty($filters['student_id'])) {
             $query->where('student_id', $filters['student_id']);
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 

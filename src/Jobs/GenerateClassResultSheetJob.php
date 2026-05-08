@@ -17,8 +17,7 @@ class GenerateClassResultSheetJob implements ShouldQueue
         public string $classId,
         public string $academicSession,
         public string $term
-    ) {
-    }
+    ) {}
 
     public function handle(ResultService $resultService): void
     {

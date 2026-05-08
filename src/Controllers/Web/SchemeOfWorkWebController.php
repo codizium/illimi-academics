@@ -2,11 +2,12 @@
 
 namespace Illimi\Academics\Controllers\Web;
 
+use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\AcademicTerm;
 use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Models\Syllabus;
-use Illimi\Academics\Models\AcademicClass;
+use Illimi\Staff\Models\Staff;
 use Inertia\Inertia;
 
 class SchemeOfWorkWebController extends AcademicsWebController
@@ -36,7 +37,7 @@ class SchemeOfWorkWebController extends AcademicsWebController
             ->orderBy('name')
             ->get();
 
-        $staff = $this->queryFor(\Illimi\Staff\Models\Staff::class)
+        $staff = $this->queryFor(Staff::class)
             ->orderBy('first_name')
             ->get();
 

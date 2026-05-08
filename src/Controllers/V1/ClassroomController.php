@@ -14,14 +14,14 @@ class ClassroomController extends BaseController
     public function __construct(
         protected ClassroomService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/classrooms",
      *     summary="List classrooms",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Classrooms retrieved")
      * )
      */
@@ -39,6 +39,7 @@ class ClassroomController extends BaseController
      *     path="/api/v1/academics/classrooms",
      *     summary="Create classroom",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Classroom created")
      * )
      */
@@ -64,7 +65,7 @@ class ClassroomController extends BaseController
     {
         $classroom = $this->service->findById($id);
 
-        if (!$classroom) {
+        if (! $classroom) {
             return $this->response->error('Classroom not found', 404);
         }
 
@@ -75,7 +76,7 @@ class ClassroomController extends BaseController
     {
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
-            'code' => 'sometimes|string|max:50|unique:illimi_classrooms,code,' . $id,
+            'code' => 'sometimes|string|max:50|unique:illimi_classrooms,code,'.$id,
             'capacity' => 'nullable|integer|min:0',
             'location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -83,7 +84,7 @@ class ClassroomController extends BaseController
 
         $classroom = $this->service->update($id, $validated);
 
-        if (!$classroom) {
+        if (! $classroom) {
             return $this->response->error('Classroom not found', 404);
         }
 
@@ -97,7 +98,7 @@ class ClassroomController extends BaseController
         $classroom = $this->service->findById($id);
         $deleted = $this->service->delete($id);
 
-        if (!$deleted) {
+        if (! $deleted) {
             return $this->response->error('Classroom not found', 404);
         }
 

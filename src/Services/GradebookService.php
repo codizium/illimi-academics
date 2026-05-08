@@ -2,11 +2,11 @@
 
 namespace Illimi\Academics\Services;
 
-use Illuminate\Auth\Access\AuthorizationException;
 use Illimi\Academics\Exceptions\GradeWeightingException;
 use Illimi\Academics\Models\GradebookEntry;
 use Illimi\Academics\Models\Subject;
 use Illimi\Academics\Support\GradeCalculator;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -16,23 +16,23 @@ class GradebookService
     {
         $query = GradebookEntry::query()->teacher()->with(['student', 'subject', 'academicClass']);
 
-        if (!empty($filters['student_id'])) {
+        if (! empty($filters['student_id'])) {
             $query->where('student_id', $filters['student_id']);
         }
 
-        if (!empty($filters['class_id'])) {
+        if (! empty($filters['class_id'])) {
             $query->where('class_id', $filters['class_id']);
         }
 
-        if (!empty($filters['subject_id'])) {
+        if (! empty($filters['subject_id'])) {
             $query->where('subject_id', $filters['subject_id']);
         }
 
-        if (!empty($filters['academic_session'])) {
+        if (! empty($filters['academic_session'])) {
             $query->where('academic_session', $filters['academic_session']);
         }
 
-        if (!empty($filters['term'])) {
+        if (! empty($filters['term'])) {
             $query->where('term', $filters['term']);
         }
 
@@ -153,7 +153,7 @@ class GradebookService
         $newWeight = $currentWeight + (float) ($data['weight'] ?? 0);
 
         if ($newWeight > 100.0001) {
-            throw new GradeWeightingException();
+            throw new GradeWeightingException;
         }
     }
 

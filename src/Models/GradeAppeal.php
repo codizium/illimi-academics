@@ -3,9 +3,11 @@
 namespace Illimi\Academics\Models;
 
 use Codizium\Core\Models\BaseModel;
+use Codizium\Core\Models\User;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
 use Illimi\Academics\Enums\AppealStatusEnum;
+use Illimi\Students\Models\Student;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -45,11 +47,11 @@ class GradeAppeal extends BaseModel
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(\Illimi\Students\Models\Student::class, 'student_id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     public function resolvedBy(): BelongsTo
     {
-        return $this->belongsTo(\Codizium\Core\Models\User::class, 'resolved_by');
+        return $this->belongsTo(User::class, 'resolved_by');
     }
 }

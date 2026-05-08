@@ -1,18 +1,18 @@
 <?php
+
 namespace Illimi\Academics\Traits;
 
 use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Scopes\AcademicYearScope;
 
-
-
 trait HasAcademicYear
 {
     protected $academic_year_field = 'academic_year_id';
+
     protected static function bootHasAcademicYear()
     {
         // Auto filter queries
-        static::addGlobalScope(new AcademicYearScope());
+        static::addGlobalScope(new AcademicYearScope);
 
         // Auto set on create
         static::creating(function ($model) {

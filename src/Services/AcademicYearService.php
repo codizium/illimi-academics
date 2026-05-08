@@ -11,11 +11,11 @@ class AcademicYearService
     {
         $query = AcademicYear::query();
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['name'])) {
+        if (! empty($filters['name'])) {
             $query->where('name', 'like', '%'.$filters['name'].'%');
         }
 

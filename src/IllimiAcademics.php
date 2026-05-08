@@ -13,7 +13,7 @@ class IllimiAcademics
 
     public function moduleManager(): AcademicsModuleManager
     {
-        return new AcademicsModuleManager();
+        return new AcademicsModuleManager;
     }
 
     public function menu(): array

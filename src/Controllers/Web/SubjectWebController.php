@@ -6,6 +6,7 @@ use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\Subject;
 use Illimi\Staff\Models\Staff;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class SubjectWebController extends AcademicsWebController
 {
@@ -23,17 +24,17 @@ class SubjectWebController extends AcademicsWebController
                 'credit_units',
             ]))
             ->get();
-        
+
         $teachers = $this->queryFor(Staff::class)
             ->where('status', Staff::STATUS_ACTIVE)
             ->orderBy('first_name')
             ->orderBy('last_name')
             ->get();
-            
+
         $classes = $this->queryFor(AcademicClass::class)
             ->orderBy('name')
             ->get();
 
-        return \Inertia\Inertia::render('Academics/Subjects', compact('subjects', 'teachers', 'classes'));
+        return Inertia::render('Academics/Subjects', compact('subjects', 'teachers', 'classes'));
     }
 }

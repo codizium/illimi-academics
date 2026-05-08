@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\Web;
 use Illimi\Academics\Models\GradeAppeal;
 use Illimi\Academics\Models\Result;
 use Illimi\Students\Models\Student;
+use Inertia\Inertia;
 
 class AppealWebController extends AcademicsWebController
 {
@@ -21,7 +22,7 @@ class AppealWebController extends AcademicsWebController
         $students = $this->queryFor(Student::class)->orderBy('first_name')->orderBy('last_name')->get();
         $statuses = ['submitted', 'under_review', 'resolved', 'rejected'];
 
-        return \Inertia\Inertia::render('Academics/Appeals', compact('appeals', 'results', 'students', 'statuses'));
+        return Inertia::render('Academics/Appeals', compact('appeals', 'results', 'students', 'statuses'));
     }
 
     public function create()
@@ -32,6 +33,6 @@ class AppealWebController extends AcademicsWebController
             ->get();
         $students = $this->queryFor(Student::class)->orderBy('first_name')->orderBy('last_name')->get();
 
-        return \Inertia\Inertia::render('Academics/AppealAdd', compact('results', 'students'));
+        return Inertia::render('Academics/AppealAdd', compact('results', 'students'));
     }
 }

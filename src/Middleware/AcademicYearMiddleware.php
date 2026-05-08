@@ -1,14 +1,14 @@
 <?php
+
 namespace Illimi\Academics\Middleware;
 
 use Closure;
 use Codizium\Core\Models\Organization;
-use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Models\AcademicTerm;
+use Illimi\Academics\Models\AcademicYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View;
-
 
 class AcademicYearMiddleware
 {
@@ -30,10 +30,8 @@ class AcademicYearMiddleware
         'v1.academics.transcripts.*',
     ];
 
-    public function __construct(private Organization $organization)
-    {
+    public function __construct(private Organization $organization) {}
 
-    }
     public function handle(Request $request, Closure $next)
     {
         // if (!$request->routeIs($this->scopedRoutePatterns)) {
@@ -51,31 +49,30 @@ class AcademicYearMiddleware
         }
 
         $orgID = $this->organization?->id ?? null;
-        if (!$orgID) {
+        if (! $orgID) {
             abort(401, 'Unauthorized request');
         }
 
-        if (!user())
+        if (! user()) {
             return $next($request);
+        }
 
         $AcadYear = Session::get('academic_year');
 
-        if (!$AcadYear) {
+        if (! $AcadYear) {
             $AcadYear = AcademicYear::where(['organization_id' => $orgID, 'status' => 'active'])->first();
         }
 
-
-
-        if (!$AcadYear) {
+        if (! $AcadYear) {
             // abort(404, 'No active academic year found');
-            
-        } else if ($AcadYear) {
+
+        } elseif ($AcadYear) {
             app()->instance(AcademicYear::class, $AcadYear);
             $request->merge(['academic_year_id' => $AcadYear->id]);
 
             $term = Session::get('academic_term');
 
-            if (!$term) {
+            if (! $term) {
                 $term = AcademicTerm::where([
                     'status' => 'active',
                 ])->first();
@@ -85,16 +82,14 @@ class AcademicYearMiddleware
                 app()->instance(AcademicTerm::class, $term);
                 $request->merge(['academic_term_id' => $term->id]);
             }
-            
 
-            
             View::share('academic_year', $AcadYear);
             View::share('academic_term', $term);
         }
-        
+
         $terms = AcademicTerm::all();
-    View::share('years', AcademicYear::all());
-            View::share('terms', $terms);
+        View::share('years', AcademicYear::all());
+        View::share('terms', $terms);
 
         return $next($request);
     }

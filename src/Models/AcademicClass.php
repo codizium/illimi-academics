@@ -5,6 +5,8 @@ namespace Illimi\Academics\Models;
 use Codizium\Core\Models\BaseModel;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
+use Illimi\Academics\Scopes\TeacherScope;
+use Illimi\Staff\Models\Staff;
 use Illimi\Students\Models\Student;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,7 +56,7 @@ class AcademicClass extends BaseModel
 
     public function classTeacher(): BelongsTo
     {
-        return $this->belongsTo(\Illimi\Staff\Models\Staff::class, 'class_teacher_id');
+        return $this->belongsTo(Staff::class, 'class_teacher_id');
     }
 
     public function subjects(): BelongsToMany
@@ -81,7 +83,7 @@ class AcademicClass extends BaseModel
 
     public function scopeTeacher(Builder $query, $user = null): Builder
     {
-        if (\Illimi\Academics\Scopes\TeacherScope::shouldBypass($user)) {
+        if (TeacherScope::shouldBypass($user)) {
             return $query;
         }
 

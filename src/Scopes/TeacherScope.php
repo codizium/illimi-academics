@@ -20,6 +20,7 @@ class TeacherScope
         if (! $user) {
             return true;
         }
+
         return method_exists($user, 'hasAnyRole') && $user->hasAnyRole(self::BYPASS_ROLES);
     }
 
@@ -28,7 +29,7 @@ class TeacherScope
         if (self::shouldBypass($user)) {
             return $query;
         }
-        
+
         $user ??= auth()->user();
 
         return $query->whereHas($teacherRelation, function (Builder $teacherQuery) use ($teacherUserColumn, $user) {

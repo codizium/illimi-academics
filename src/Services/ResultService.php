@@ -28,23 +28,23 @@ class ResultService
     {
         $query = Result::query();
 
-        if (!empty($filters['student_id'])) {
+        if (! empty($filters['student_id'])) {
             $query->where('student_id', $filters['student_id']);
         }
 
-        if (!empty($filters['class_id'])) {
+        if (! empty($filters['class_id'])) {
             $query->where('class_id', $filters['class_id']);
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['academic_session'])) {
+        if (! empty($filters['academic_session'])) {
             $query->where('academic_session', $filters['academic_session']);
         }
 
-        if (!empty($filters['term'])) {
+        if (! empty($filters['term'])) {
             $query->where('term', $filters['term']);
         }
 
@@ -99,7 +99,7 @@ class ResultService
             $publishedIds[] = $result->id;
         }
 
-        if (!empty($publishedIds)) {
+        if (! empty($publishedIds)) {
             Event::dispatch(new ResultsPublished($publishedIds, $publishedBy));
         }
 
@@ -952,6 +952,7 @@ class ResultService
                             $needsUpdate = true;
                             break;
                         }
+
                         continue;
                     }
 

@@ -13,14 +13,14 @@ class SectionController extends BaseController
     public function __construct(
         protected SectionService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/sections",
      *     summary="List sections",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Sections retrieved")
      * )
      */
@@ -38,6 +38,7 @@ class SectionController extends BaseController
      *     path="/api/v1/academics/sections",
      *     summary="Create section",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Section created")
      * )
      */
@@ -60,7 +61,7 @@ class SectionController extends BaseController
     {
         $section = $this->service->findById($id);
 
-        if (!$section) {
+        if (! $section) {
             return $this->response->error('Section not found', 404);
         }
 
@@ -76,7 +77,7 @@ class SectionController extends BaseController
 
         $section = $this->service->update($id, $validated);
 
-        if (!$section) {
+        if (! $section) {
             return $this->response->error('Section not found', 404);
         }
 
@@ -90,7 +91,7 @@ class SectionController extends BaseController
         $section = $this->service->findById($id);
         $deleted = $this->service->delete($id);
 
-        if (!$deleted) {
+        if (! $deleted) {
             return $this->response->error('Section not found', 404);
         }
 

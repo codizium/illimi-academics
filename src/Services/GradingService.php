@@ -29,8 +29,9 @@ class GradingService
                 continue;
             }
 
-            if (!in_array($question->type?->value ?? $question->type, ['mcq', 'true_false'], true)) {
+            if (! in_array($question->type?->value ?? $question->type, ['mcq', 'true_false'], true)) {
                 $autoGradable = false;
+
                 continue;
             }
 

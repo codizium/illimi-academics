@@ -16,8 +16,7 @@ class BulkPublishResultsJob implements ShouldQueue
     public function __construct(
         public array $resultIds,
         public string $publishedBy
-    ) {
-    }
+    ) {}
 
     public function handle(ResultService $resultService): void
     {

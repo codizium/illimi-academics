@@ -13,6 +13,5 @@ class GradeAppealSubmitted
 
     public function __construct(
         public GradeAppeal $appeal
-    ) {
-    }
+    ) {}
 }

@@ -16,14 +16,14 @@ class SubjectController extends BaseController
     public function __construct(
         protected SubjectService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/subjects",
      *     summary="List subjects",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Subjects retrieved")
      * )
      */
@@ -40,6 +40,7 @@ class SubjectController extends BaseController
      *     path="/api/v1/academics/subjects",
      *     summary="Create subject",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Subject created")
      * )
      */

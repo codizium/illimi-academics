@@ -18,14 +18,14 @@ class ResultController extends BaseController
     public function __construct(
         protected ResultService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/results",
      *     summary="List results",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Results retrieved")
      * )
      */
@@ -38,7 +38,7 @@ class ResultController extends BaseController
             'status' => $request->query('status'),
             'academic_session' => $request->query('academic_session'),
             'term' => $request->query('term'),
-        ], fn($value) => $value !== null && $value !== '');
+        ], fn ($value) => $value !== null && $value !== '');
 
         $results = $this->service->list($filters, $perPage);
 
@@ -50,6 +50,7 @@ class ResultController extends BaseController
      *     path="/api/v1/academics/results/{id}",
      *     summary="Show result",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Result retrieved")
      * )
      */
@@ -57,7 +58,7 @@ class ResultController extends BaseController
     {
         $result = $this->service->findById($id);
 
-        if (!$result) {
+        if (! $result) {
             return $this->response->error('Result not found', 404);
         }
 
@@ -87,6 +88,7 @@ class ResultController extends BaseController
      *     path="/api/v1/academics/results/publish",
      *     summary="Publish results",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Results published")
      * )
      */

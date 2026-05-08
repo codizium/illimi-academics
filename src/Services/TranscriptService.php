@@ -31,7 +31,7 @@ class TranscriptService
 
         $payload = $this->buildPayload($studentId, $academicSession, $term);
 
-        $transcript = $existing ?? new Transcript();
+        $transcript = $existing ?? new Transcript;
         $transcript->fill([
             'student_id' => $studentId,
             'academic_session' => $academicSession,

@@ -14,14 +14,14 @@ class TranscriptController extends BaseController
     public function __construct(
         protected TranscriptService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/transcripts/{studentId}",
      *     summary="Get student transcript",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Transcript retrieved")
      * )
      */
@@ -48,6 +48,7 @@ class TranscriptController extends BaseController
      *     path="/api/v1/academics/transcripts/{studentId}/generate",
      *     summary="Generate transcript",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Transcript generation started")
      * )
      */

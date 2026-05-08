@@ -16,14 +16,14 @@ class GradeScaleController extends BaseController
     public function __construct(
         protected GradeScaleService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/grade-scales",
      *     summary="List grade scales",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Grade scales retrieved")
      * )
      */
@@ -40,6 +40,7 @@ class GradeScaleController extends BaseController
      *     path="/api/v1/academics/grade-scales",
      *     summary="Create grade scale",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Grade scale created")
      * )
      */
@@ -57,6 +58,7 @@ class GradeScaleController extends BaseController
      *     path="/api/v1/academics/grade-scales/{id}",
      *     summary="Show grade scale",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Grade scale retrieved")
      * )
      */
@@ -76,6 +78,7 @@ class GradeScaleController extends BaseController
      *     path="/api/v1/academics/grade-scales/{id}",
      *     summary="Update grade scale",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Grade scale updated")
      * )
      */

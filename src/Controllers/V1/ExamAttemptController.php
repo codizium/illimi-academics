@@ -13,14 +13,14 @@ class ExamAttemptController extends BaseController
     public function __construct(
         protected ExamService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/exam-attempts",
      *     summary="List exam attempts",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Exam attempts retrieved")
      * )
      */

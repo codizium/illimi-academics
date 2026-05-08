@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('academic_term_id')->index();
             $table->uuid('teacher_id')->nullable()->index();
             $table->uuid('class_id')->nullable()->index();
-            
+
             $table->integer('week_number');
             $table->string('topic');
             $table->text('sub_topics')->nullable();
@@ -24,12 +24,12 @@ return new class extends Migration
             $table->text('teaching_aids')->nullable();
             $table->text('assessment_methods')->nullable();
             $table->text('remarks')->nullable();
-            
+
             $table->enum('status', ['draft', 'review', 'approved'])->default('draft');
-            
+
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->foreign('syllabus_id')->references('id')->on('illimi_syllabi')->onDelete('cascade');
             $table->foreign('academic_year_id')->references('id')->on('illimi_academic_years')->onDelete('cascade');
             $table->foreign('academic_term_id')->references('id')->on('illimi_academic_terms')->onDelete('cascade');

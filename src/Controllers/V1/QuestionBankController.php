@@ -16,14 +16,14 @@ class QuestionBankController extends BaseController
     public function __construct(
         protected QuestionBankService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/question-banks",
      *     summary="List question banks",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Question banks retrieved")
      * )
      */
@@ -40,6 +40,7 @@ class QuestionBankController extends BaseController
      *     path="/api/v1/academics/question-banks",
      *     summary="Create question bank",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Question bank created")
      * )
      */

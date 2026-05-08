@@ -13,6 +13,5 @@ class ResultsDrafted
 
     public function __construct(
         public Result $result
-    ) {
-    }
+    ) {}
 }

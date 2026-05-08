@@ -19,7 +19,7 @@ class SyllabusResource extends JsonResource
                     'code' => $this->subject->code,
                 ];
             }),
-            'subject_name' => $this->whenLoaded('subject', fn() => $this->subject->name),
+            'subject_name' => $this->whenLoaded('subject', fn () => $this->subject->name),
             'title' => $this->title,
             'description' => $this->description,
             'content' => $this->content,

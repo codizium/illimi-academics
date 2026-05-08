@@ -4,9 +4,9 @@ namespace Illimi\Academics\Services;
 
 use Illimi\Academics\Models\Syllabus;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class SyllabusService
 {

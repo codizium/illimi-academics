@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\Web;
 
 use Illimi\Academics\Models\Subject;
 use Illimi\Academics\Models\Syllabus;
+use Inertia\Inertia;
 
 class SyllabusWebController extends AcademicsWebController
 {
@@ -19,6 +20,6 @@ class SyllabusWebController extends AcademicsWebController
             ->orderBy('name')
             ->get();
 
-        return \Inertia\Inertia::render('Academics/Syllabi', compact('syllabi', 'subjects'));
+        return Inertia::render('Academics/Syllabi', compact('syllabi', 'subjects'));
     }
 }

@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\Web;
 use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\AcademicYear;
 use Illimi\Students\Models\Student;
+use Inertia\Inertia;
 
 class CertificateWebController extends AcademicsWebController
 {
@@ -24,6 +25,6 @@ class CertificateWebController extends AcademicsWebController
             ->orderByDesc('start_date')
             ->get(['id', 'name']);
 
-        return \Inertia\Inertia::render('Academics/Certificates', compact('students', 'classes', 'academicYears'));
+        return Inertia::render('Academics/Certificates', compact('students', 'classes', 'academicYears'));
     }
 }

@@ -2,11 +2,14 @@
 
 namespace Illimi\Academics\Controllers\Web;
 
-use Illimi\Academics\Models\AcademicYear;
+use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\AcademicTerm;
+use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Models\GradeScale;
+use Illimi\Academics\Models\Subject;
 use Illimi\Gradebook\Models\AssessmentTemplate;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class AcademicSettingsWebController extends AcademicsWebController
 {
@@ -33,17 +36,17 @@ class AcademicSettingsWebController extends AcademicsWebController
 
         // Fetch Grading Templates (from Gradebook)
         $templates = AssessmentTemplate::query()
-            ->when(organization(), fn($query, $org) => $query->where('organization_id', $org->id))
+            ->when(organization(), fn ($query, $org) => $query->where('organization_id', $org->id))
             ->with(['subject', 'academicClass.section', 'academicYear', 'academicTerm', 'items'])
             ->latest()
             ->get();
 
         $statuses = ['active', 'inactive', 'closed'];
 
-        $subjects = \Illimi\Academics\Models\Subject::orderBy('name')->get();
-        $classes = \Illimi\Academics\Models\AcademicClass::with('section')->orderBy('name')->get();
+        $subjects = Subject::orderBy('name')->get();
+        $classes = AcademicClass::with('section')->orderBy('name')->get();
 
-        return \Inertia\Inertia::render('Academics/AcademicSettings', [
+        return Inertia::render('Academics/AcademicSettings', [
             'activeTab' => $activeTab,
             'academicYears' => $academicYears,
             'academicTerms' => $terms,
@@ -51,7 +54,7 @@ class AcademicSettingsWebController extends AcademicsWebController
             'gradingTemplates' => $templates,
             'statuses' => $statuses,
             'subjects' => $subjects,
-            'classes' => $classes
+            'classes' => $classes,
         ]);
     }
 }

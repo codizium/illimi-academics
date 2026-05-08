@@ -6,6 +6,7 @@ use Codizium\Core\Models\BaseModel;
 use Codizium\Core\Traits\BelongsToOrganization;
 use Codizium\Core\Traits\HasCuid;
 use Illimi\Academics\Scopes\TeacherScope;
+use Illimi\Staff\Models\Staff;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,7 +47,7 @@ class Subject extends BaseModel
 
     public function teachers(): BelongsToMany
     {
-        return $this->belongsToMany(\Illimi\Staff\Models\Staff::class, 'illimi_staff_subject', 'subject_id', 'staff_id')
+        return $this->belongsToMany(Staff::class, 'illimi_staff_subject', 'subject_id', 'staff_id')
             ->withPivot('organization_id')
             ->withTimestamps();
     }

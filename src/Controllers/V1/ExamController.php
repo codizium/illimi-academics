@@ -8,8 +8,8 @@ use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\Exam;
 use Illimi\Academics\Requests\StartExamRequest;
 use Illimi\Academics\Requests\StoreExamRequest;
-use Illimi\Academics\Requests\UpdateExamRequest;
 use Illimi\Academics\Requests\SubmitExamAttemptRequest;
+use Illimi\Academics\Requests\UpdateExamRequest;
 use Illimi\Academics\Resources\ExamAttemptResource;
 use Illimi\Academics\Resources\ExamResource;
 use Illimi\Academics\Services\ExamService;
@@ -20,14 +20,14 @@ class ExamController extends BaseController
     public function __construct(
         protected ExamService $service,
         protected CoreJsonResponse $response
-    ) {
-    }
+    ) {}
 
     /**
      * @OA\Get(
      *     path="/api/v1/academics/exams",
      *     summary="List exams",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Exams retrieved")
      * )
      */
@@ -52,6 +52,7 @@ class ExamController extends BaseController
      *     path="/api/v1/academics/exams",
      *     summary="Create exam",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=201, description="Exam created")
      * )
      */
@@ -116,6 +117,7 @@ class ExamController extends BaseController
      *     path="/api/v1/academics/exams/{id}/start",
      *     summary="Start exam",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Exam started")
      * )
      */
@@ -136,6 +138,7 @@ class ExamController extends BaseController
      *     path="/api/v1/academics/exams/{id}/submit",
      *     summary="Submit exam",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Exam submitted")
      * )
      */
@@ -153,6 +156,7 @@ class ExamController extends BaseController
      *     path="/api/v1/academics/exams/{id}/results",
      *     summary="Exam results",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Exam results retrieved")
      * )
      */
@@ -169,6 +173,7 @@ class ExamController extends BaseController
      *     path="/api/v1/academics/exams/{id}/item-analysis",
      *     summary="Item analysis",
      *     tags={"Academics"},
+     *
      *     @OA\Response(response=200, description="Item analysis retrieved")
      * )
      */

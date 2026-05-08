@@ -6,20 +6,20 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\AcademicTerm;
 use Illimi\Academics\Models\AcademicYear;
-use Illimi\Academics\Models\AcademicClass;
 use Illimi\Academics\Models\GradeScale;
 use Illimi\Academics\Models\Result;
 use Illimi\Academics\Services\ResultService;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ResultWebController extends AcademicsWebController
 {
     public function __construct(
         protected ResultService $resultService
-    ) {
-    }
+    ) {}
 
     public function index()
     {
@@ -28,7 +28,7 @@ class ResultWebController extends AcademicsWebController
             ->latest()
             ->paginate(20);
 
-        return \Inertia\Inertia::render('Academics/Results', compact('results'));
+        return Inertia::render('Academics/Results', compact('results'));
     }
 
     public function publish(Request $request)
@@ -55,7 +55,7 @@ class ResultWebController extends AcademicsWebController
             $selectedAcademicTermId
         );
 
-        return \Inertia\Inertia::render('Academics/ResultsPublish', compact(
+        return Inertia::render('Academics/ResultsPublish', compact(
             'classes',
             'academicYears',
             'academicTerms',
@@ -80,7 +80,7 @@ class ResultWebController extends AcademicsWebController
             $this->organizationId()
         );
 
-        return \Inertia\Inertia::render('Academics/ResultsManage', $publicationData + [
+        return Inertia::render('Academics/ResultsManage', $publicationData + [
             'classId' => $request->query('class_id'),
             'academicYearId' => $request->query('academic_year_id'),
             'academicTermId' => $request->query('academic_term_id'),
@@ -89,7 +89,7 @@ class ResultWebController extends AcademicsWebController
 
     public function check(Request $request)
     {
-        return \Inertia\Inertia::render('Academics/ResultCheck', [
+        return Inertia::render('Academics/ResultCheck', [
             'admissionNumber' => trim((string) $request->query('admission_number', '')),
             'token' => strtoupper(trim((string) $request->query('token', ''))),
             'organization' => function_exists('organization') ? organization() : null,
@@ -122,13 +122,13 @@ class ResultWebController extends AcademicsWebController
 
             $renderer = new ImageRenderer(
                 new RendererStyle(120),
-                new SvgImageBackEnd()
+                new SvgImageBackEnd
             );
 
             $qrSvg = (new Writer($renderer))->writeString($verificationText);
         }
 
-        return \Inertia\Inertia::render('Academics/ResultDisplay', [
+        return Inertia::render('Academics/ResultDisplay', [
             'admissionNumber' => $admissionNumber,
             'token' => $token,
             'resultSlip' => $resultSlip,
