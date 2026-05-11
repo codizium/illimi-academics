@@ -78,4 +78,22 @@ return [
         'practical' => 10,
         'project' => 0,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Curriculum Generation
+    |--------------------------------------------------------------------------
+    |
+    | Used for generating Syllabi, Schemes of Work, and Lesson Plans.
+    | Set AI_MOCK=true to use deterministic mock output.
+    */
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'openai'),
+        'mock' => (bool) env('AI_MOCK', false),
+
+        // OpenAI (reuses global env keys; no module-specific env required)
+        'openai_key' => env('OPENAI_API_KEY'),
+        'openai_model' => env('OPENAI_MODEL', env('AI_MODEL', 'gpt-4o')),
+        'openai_base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com'),
+    ],
 ];

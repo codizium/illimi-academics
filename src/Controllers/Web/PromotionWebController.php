@@ -24,7 +24,7 @@ class PromotionWebController extends AcademicsWebController
         if ($request->filled('class_id')) {
             $students = $this->queryFor(Student::class)
                 ->with('class')
-                ->where('academic_class_id', $request->class_id)
+                ->where('class_id', $request->class_id)
                 ->orderBy('first_name')
                 ->get();
         }

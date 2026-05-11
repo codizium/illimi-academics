@@ -4,6 +4,8 @@ namespace Illimi\Academics\Controllers\Web;
 
 use Illimi\Academics\Enums\GradeComponentEnum;
 use Illimi\Academics\Models\AcademicClass;
+use Illimi\Academics\Models\AcademicTerm;
+use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Models\GradebookEntry;
 use Illimi\Academics\Models\Subject;
 use Illimi\Students\Models\Student;
@@ -21,8 +23,33 @@ class GradebookWebController extends AcademicsWebController
         $subjects = $this->queryFor(Subject::class)->orderBy('name')->get();
         $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
         $components = GradeComponentEnum::cases();
+        $weightings = config('illimi-academics.default_weightings', []);
 
-        return Inertia::render('Academics/Gradebook/Index', compact('entries', 'students', 'subjects', 'classes', 'components'));
+        $academicYears = $this->queryFor(AcademicYear::class)
+            ->orderByDesc('start_date')
+            ->get(['id', 'name', 'status']);
+        $academicTerms = $this->queryFor(AcademicTerm::class)
+            ->orderByDesc('start_date')
+            ->get(['id', 'name', 'status', 'academic_year_id']);
+
+        $activeYear = $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
+        $activeTerm = $activeYear
+            ? ($academicTerms->where('academic_year_id', $activeYear->id)->firstWhere('status', 'active')
+                ?? $academicTerms->where('academic_year_id', $activeYear->id)->first())
+            : null;
+
+        return Inertia::render('Academics/Gradebook/Index', compact(
+            'entries',
+            'students',
+            'subjects',
+            'classes',
+            'components',
+            'weightings',
+            'academicYears',
+            'academicTerms',
+            'activeYear',
+            'activeTerm'
+        ));
     }
 
     public function create()
@@ -31,7 +58,31 @@ class GradebookWebController extends AcademicsWebController
         $subjects = $this->queryFor(Subject::class)->orderBy('name')->get();
         $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
         $components = GradeComponentEnum::cases();
+        $weightings = config('illimi-academics.default_weightings', []);
 
-        return Inertia::render('Academics/Gradebook/Add', compact('students', 'subjects', 'classes', 'components'));
+        $academicYears = $this->queryFor(AcademicYear::class)
+            ->orderByDesc('start_date')
+            ->get(['id', 'name', 'status']);
+        $academicTerms = $this->queryFor(AcademicTerm::class)
+            ->orderByDesc('start_date')
+            ->get(['id', 'name', 'status', 'academic_year_id']);
+
+        $activeYear = $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
+        $activeTerm = $activeYear
+            ? ($academicTerms->where('academic_year_id', $activeYear->id)->firstWhere('status', 'active')
+                ?? $academicTerms->where('academic_year_id', $activeYear->id)->first())
+            : null;
+
+        return Inertia::render('Academics/Gradebook/Add', compact(
+            'students',
+            'subjects',
+            'classes',
+            'components',
+            'weightings',
+            'academicYears',
+            'academicTerms',
+            'activeYear',
+            'activeTerm'
+        ));
     }
 }

@@ -4,12 +4,14 @@ use Illimi\Academics\Controllers\V1\AcademicTermController;
 use Illimi\Academics\Controllers\V1\AcademicYearController;
 use Illimi\Academics\Controllers\V1\ClassController;
 use Illimi\Academics\Controllers\V1\ClassroomController;
+use Illimi\Academics\Controllers\V1\CurriculumAiController;
 use Illimi\Academics\Controllers\V1\ExamAttemptController;
 use Illimi\Academics\Controllers\V1\ExamController;
 use Illimi\Academics\Controllers\V1\GradeAppealController;
 use Illimi\Academics\Controllers\V1\GradebookController;
 use Illimi\Academics\Controllers\V1\GradeScaleController;
 use Illimi\Academics\Controllers\V1\LessonPlanController;
+use Illimi\Academics\Controllers\V1\PromotionController;
 use Illimi\Academics\Controllers\V1\QuestionBankController;
 use Illimi\Academics\Controllers\V1\QuestionController;
 use Illimi\Academics\Controllers\V1\ResultController;
@@ -22,6 +24,12 @@ use Illimi\Academics\Controllers\V1\TranscriptController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organization'])->group(function () {
+    Route::prefix('ai')->group(function () {
+        Route::post('syllabi/generate', [CurriculumAiController::class, 'generateSyllabus'])->name('v1.academics.ai.syllabi.generate');
+        Route::post('schemes-of-work/generate', [CurriculumAiController::class, 'generateSchemeOfWork'])->name('v1.academics.ai.schemes_of_work.generate');
+        Route::post('lesson-plans/generate', [CurriculumAiController::class, 'generateLessonPlan'])->name('v1.academics.ai.lesson_plans.generate');
+    });
+
     Route::apiResource('classes', ClassController::class)->names('v1.academics.classes');
     Route::apiResource('sections', SectionController::class)->names('v1.academics.sections');
     Route::apiResource('classrooms', ClassroomController::class)->names('v1.academics.classrooms');
@@ -59,6 +67,7 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organizat
     Route::put('appeals/{id}/resolve', [GradeAppealController::class, 'resolve'])->name('v1.academics.appeals.resolve');
     Route::apiResource('schemes-of-work', SchemeOfWorkController::class)->names('v1.academics.schemes_of_work');
     Route::apiResource('lesson-plans', LessonPlanController::class)->names('v1.academics.lesson_plans');
+    Route::post('promotion/bulk', [PromotionController::class, 'bulk'])->name('v1.academics.promotion.bulk');
 
     Route::get('study-materials', [StudyMaterialController::class, 'index'])->name('v1.academics.study_materials.index');
 });
