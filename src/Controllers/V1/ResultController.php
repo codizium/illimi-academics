@@ -12,6 +12,11 @@ use Illimi\Academics\Resources\ResultCollection;
 use Illimi\Academics\Resources\ResultResource;
 use Illimi\Academics\Services\ResultService;
 use Illuminate\Http\Request;
+use Illimi\Students\Models\Student;
+use Illimi\Academics\Models\GradeScale;
+use Illimi\Gradebook\Models\Report;
+use Illimi\Gradebook\Models\Token as GradebookToken;
+use Illimi\Gradebook\Services\TokenService;
 
 class ResultController extends BaseController
 {
@@ -32,13 +37,22 @@ class ResultController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $user = auth()->user();
+        $studentIdFromUser = $this->resolveStudentIdForUser();
+
         $filters = array_filter([
-            'student_id' => $request->query('student_id'),
+            'student_id' => $user?->hasRole('student')
+                ? $studentIdFromUser
+                : $request->query('student_id'),
             'class_id' => $request->query('class_id'),
             'status' => $request->query('status'),
             'academic_session' => $request->query('academic_session'),
             'term' => $request->query('term'),
         ], fn ($value) => $value !== null && $value !== '');
+
+        if ($user?->hasRole('student') && ! $studentIdFromUser) {
+            return $this->response->error('Student profile not found', 403);
+        }
 
         $results = $this->service->list($filters, $perPage);
 
@@ -60,6 +74,14 @@ class ResultController extends BaseController
 
         if (! $result) {
             return $this->response->error('Result not found', 404);
+        }
+
+        $user = auth()->user();
+        if ($user?->hasRole('student')) {
+            $studentId = $this->resolveStudentIdForUser();
+            if (! $studentId || (string) $result->student_id !== (string) $studentId) {
+                return $this->response->error('Not allowed', 403);
+            }
         }
 
         return $this->response->success(new ResultResource($result), 'Result retrieved successfully');
@@ -94,7 +116,9 @@ class ResultController extends BaseController
      */
     public function publish(PublishResultsRequest $request)
     {
-        // $this->authorize('publish', Result::class);
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
+            return $this->response->error('Not allowed', 403);
+        }
 
         $publishedBy = auth()->id() ?? 'system';
         $payload = $request->validated();
@@ -118,7 +142,9 @@ class ResultController extends BaseController
 
     public function unpublish(Request $request)
     {
-        // $this->authorize('publish', Result::class);
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
+            return $this->response->error('Not allowed', 403);
+        }
 
         $payload = $request->validate([
             'result_ids' => ['required', 'array', 'min:1'],
@@ -128,5 +154,274 @@ class ResultController extends BaseController
         $count = $this->service->unpublish($payload['result_ids']);
 
         return $this->response->success(['unpublished' => $count], 'Results unpublished successfully');
+    }
+
+    public function slip(Request $request)
+    {
+        $payload = $request->validate([
+            'token' => ['required', 'string', 'max:32'],
+            'admission_number' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $user = auth()->user();
+        $organizationId = optional(function_exists('organization') ? organization() : null)->id
+            ?? $user?->organization_id;
+
+        $resultSlip = $this->service->publicResultSlip(
+            $payload['admission_number'] ?? null,
+            $payload['token'],
+            $organizationId
+        );
+
+        if (! $resultSlip) {
+            return $this->response->error('Result not found for the provided token', 404);
+        }
+
+        if ($user?->hasRole('student')) {
+            $studentId = Student::query()
+                ->where('user_id', $user->id)
+                ->when(
+                    $organizationId,
+                    fn ($q) => $q->where(fn ($scope) => $scope
+                        ->where('organization_id', $organizationId)
+                        ->orWhereNull('organization_id')
+                    )
+                )
+                ->value('id');
+
+            if (! $studentId || (string) ($resultSlip['student']['id'] ?? '') !== (string) $studentId) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
+
+        if ($user?->hasRole('parent')) {
+            $childIds = Student::query()
+                ->when(
+                    $organizationId,
+                    fn ($q) => $q->where(fn ($scope) => $scope
+                        ->where('organization_id', $organizationId)
+                        ->orWhereNull('organization_id')
+                    )
+                )
+                ->whereHas('parents', fn ($q) => $q->where('user_id', $user->id))
+                ->pluck('id')
+                ->all();
+
+            if (empty($childIds) || ! in_array((string) ($resultSlip['student']['id'] ?? ''), array_map('strval', $childIds), true)) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
+
+        $gradeScales = GradeScale::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->orderByDesc('max_score')
+            ->orderByDesc('min_score')
+            ->get(['id', 'name', 'code', 'description', 'min_score', 'max_score']);
+
+        return $this->response->success([
+            'resultSlip' => $resultSlip,
+            'gradeScales' => $gradeScales,
+        ], 'Result slip retrieved successfully');
+    }
+
+    public function reportSlip(string $reportId, Request $request)
+    {
+        $payload = $request->validate([
+            'token' => ['required', 'string', 'max:32'],
+        ]);
+
+        $user = auth()->user();
+        $organizationId = optional(function_exists('organization') ? organization() : null)->id
+            ?? $user?->organization_id;
+
+        $report = Report::query()
+            ->when(
+                $organizationId,
+                fn ($q) => $q->where(fn ($scope) => $scope
+                    ->where('organization_id', $organizationId)
+                    ->orWhereNull('organization_id')
+                )
+            )
+            ->with(['student', 'academicClass.section', 'academicYear', 'academicTerm'])
+            ->find($reportId);
+
+        if (! $report) {
+            return $this->response->error('Report not found', 404);
+        }
+
+        // Ownership: student/parent must only access their own report
+        if ($user?->hasRole('student')) {
+            $studentId = Student::query()
+                ->where('user_id', $user->id)
+                ->when(
+                    $organizationId,
+                    fn ($q) => $q->where(fn ($scope) => $scope
+                        ->where('organization_id', $organizationId)
+                        ->orWhereNull('organization_id')
+                    )
+                )
+                ->value('id');
+
+            if (! $studentId || (string) $report->student_id !== (string) $studentId) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
+
+        if ($user?->hasRole('parent')) {
+            $childIds = Student::query()
+                ->when(
+                    $organizationId,
+                    fn ($q) => $q->where(fn ($scope) => $scope
+                        ->where('organization_id', $organizationId)
+                        ->orWhereNull('organization_id')
+                    )
+                )
+                ->whereHas('parents', fn ($q) => $q->where('user_id', $user->id))
+                ->pluck('id')
+                ->all();
+
+            if (empty($childIds) || ! in_array((string) $report->student_id, array_map('strval', $childIds), true)) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
+
+        $normalizedToken = strtoupper(trim((string) $payload['token']));
+        if ($normalizedToken === '' || strtoupper(trim((string) $report->code)) !== $normalizedToken) {
+            return $this->response->error('Invalid token for this report', 403);
+        }
+
+        $token = GradebookToken::query()
+            ->when(
+                $organizationId,
+                fn ($q) => $q->where(fn ($scope) => $scope
+                    ->where('organization_id', $organizationId)
+                    ->orWhereNull('organization_id')
+                )
+            )
+            ->where('student_id', $report->student_id)
+            ->where('academic_class_id', $report->academic_class_id)
+            ->where('academic_year_id', $report->academic_year_id)
+            ->where('academic_term_id', $report->academic_term_id)
+            ->where('code', $report->code)
+            ->first();
+
+        if (! $token || ! $token->is_active) {
+            return $this->response->error('Token is not active for this report', 403);
+        }
+
+        // Mark token as used once validated for this report scope.
+        app(TokenService::class)->markAsUsed($token);
+
+        $gradeScales = GradeScale::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->orderByDesc('max_score')
+            ->orderByDesc('min_score')
+            ->get(['id', 'name', 'code', 'description', 'min_score', 'max_score']);
+
+        // Prefer the stored report payload (it is the canonical report card data).
+        // Fall back to generating a slip from published results when payload is missing.
+        $reportCardPayload = is_array($report->payload) && ! empty($report->payload)
+            ? $report->payload
+            : null;
+
+        if (! $reportCardPayload) {
+            $resultSlip = $this->service->reportResultSlip($report, $organizationId)
+                ?? $this->service->publicResultSlip(null, $normalizedToken, $organizationId);
+
+            if (! $resultSlip) {
+                return $this->response->error('Result not found for the provided token', 404);
+            }
+
+            $reportCardPayload = $this->normalizeSlipForReportCard($resultSlip);
+        }
+
+        return $this->response->success([
+            'report' => [
+                'id' => $report->id,
+                'payload' => $reportCardPayload,
+                'student' => $report->student ? [
+                    'id' => $report->student->id,
+                    'first_name' => $report->student->first_name,
+                    'last_name' => $report->student->last_name,
+                    'full_name' => $report->student->full_name,
+                    'admission_number' => $report->student->admission_number,
+                ] : null,
+                'academic_class' => $report->academicClass ? [
+                    'id' => $report->academicClass->id,
+                    'name' => trim(($report->academicClass->name ?? '').' '.($report->academicClass->section?->name ?? '')),
+                ] : null,
+                'academic_year' => $report->academicYear ? ['id' => $report->academicYear->id, 'name' => $report->academicYear->name] : null,
+                'academic_term' => $report->academicTerm ? ['id' => $report->academicTerm->id, 'name' => $report->academicTerm->name] : null,
+            ],
+            'gradeScales' => $gradeScales,
+        ], 'Report slip retrieved successfully');
+    }
+
+    protected function normalizeSlipForReportCard(array $slip): array
+    {
+        $assessments = is_array($slip['assessments'] ?? null) ? $slip['assessments'] : [];
+        $componentMap = [];
+        foreach ($assessments as $assessment) {
+            foreach (($assessment['components'] ?? []) as $component) {
+                $key = trim((string) ($component['code'] ?? $component['label'] ?? ''));
+                if ($key === '' || isset($componentMap[$key])) {
+                    continue;
+                }
+                $label = ($component['code'] ?? null)
+                    ? sprintf('%s (%s)', $component['code'], $component['label'] ?? $component['code'])
+                    : ($component['label'] ?? $key);
+                $componentMap[$key] = ['id' => $key, 'label' => $label];
+            }
+        }
+
+        $template = ['items' => array_values($componentMap)];
+        $mappedAssessments = array_map(function ($assessment) {
+            $scores = [];
+            foreach (($assessment['components'] ?? []) as $component) {
+                $key = trim((string) ($component['code'] ?? $component['label'] ?? ''));
+                if ($key === '') {
+                    continue;
+                }
+                $scores[$key] = (float) ($component['score'] ?? 0);
+            }
+
+            return [
+                'subject' => ['name' => $assessment['subject_name'] ?? $assessment['subject']['name'] ?? 'Subject'],
+                'scores' => $scores,
+                'total_score' => (float) ($assessment['total_score'] ?? 0),
+                'grade' => $assessment['grade'] ?? null,
+                'remark' => $assessment['remark'] ?? null,
+            ];
+        }, $assessments);
+
+        $ratings = [
+            'effective' => array_map(
+                fn ($r) => ['label' => $r['label'] ?? null, 'grade' => $r['rating'] ?? $r['value'] ?? '—'],
+                $slip['student_ratings']['effective_assessment'] ?? []
+            ),
+            'psychomotor' => array_map(
+                fn ($r) => ['label' => $r['label'] ?? null, 'grade' => $r['rating'] ?? $r['value'] ?? '—'],
+                $slip['student_ratings']['psychomotor_assessment'] ?? []
+            ),
+        ];
+
+        return array_merge($slip, [
+            'template' => $template,
+            'assessments' => $mappedAssessments,
+            'ratings' => $ratings,
+        ]);
+    }
+
+    protected function resolveStudentIdForUser(): ?string
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return null;
+        }
+
+        return Student::query()
+            ->where('organization_id', $user->organization_id)
+            ->where('user_id', $user->id)
+            ->value('id');
     }
 }

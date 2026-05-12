@@ -11,9 +11,21 @@ use Illimi\Academics\Listeners\NotifyStudentsOnResultPublish;
 use Illimi\Academics\Listeners\NotifyTeacherOnAppeal;
 use Illimi\Academics\Listeners\TriggerTranscriptGeneration;
 use Illimi\Academics\Models\Exam;
+use Illimi\Academics\Models\LessonPlan;
+use Illimi\Academics\Models\Question;
+use Illimi\Academics\Models\QuestionBank;
 use Illimi\Academics\Models\Result;
+use Illimi\Academics\Models\SchemeOfWork;
+use Illimi\Academics\Models\Subject;
+use Illimi\Academics\Models\Syllabus;
 use Illimi\Academics\Policies\ExamPolicy;
+use Illimi\Academics\Policies\LessonPlanPolicy;
+use Illimi\Academics\Policies\QuestionBankPolicy;
+use Illimi\Academics\Policies\QuestionPolicy;
 use Illimi\Academics\Policies\ResultPolicy;
+use Illimi\Academics\Policies\SchemeOfWorkPolicy;
+use Illimi\Academics\Policies\SubjectPolicy;
+use Illimi\Academics\Policies\SyllabusPolicy;
 use Illimi\IllimiCore\Facades\IllimiCore;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +56,12 @@ class AcademicsServiceProvider extends ServiceProvider
 
         Gate::policy(Result::class, ResultPolicy::class);
         Gate::policy(Exam::class, ExamPolicy::class);
+        Gate::policy(QuestionBank::class, QuestionBankPolicy::class);
+        Gate::policy(Question::class, QuestionPolicy::class);
+        Gate::policy(Syllabus::class, SyllabusPolicy::class);
+        Gate::policy(SchemeOfWork::class, SchemeOfWorkPolicy::class);
+        Gate::policy(LessonPlan::class, LessonPlanPolicy::class);
+        Gate::policy(Subject::class, SubjectPolicy::class);
 
         Event::listen(ResultsPublished::class, NotifyStudentsOnResultPublish::class);
         Event::listen(ResultsPublished::class, TriggerTranscriptGeneration::class);
@@ -160,7 +178,8 @@ class AcademicsServiceProvider extends ServiceProvider
                 'children' => [
                     ['label' => 'My Results', 'route' => 'academics.results.index'],
                     ['label' => 'My Exams', 'route' => 'academics.exams.index'],
-                    ['label' => 'Result Checker', 'route' => 'academics.results.check'],
+                    // ['label' => 'Result Checker', 'route' => 'academics.results.check'],
+                    ['label' => 'My Result Tokens', 'route' => 'academics.results.tokens'],
                 ],
             ]);
         }

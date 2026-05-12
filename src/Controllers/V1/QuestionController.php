@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
+use Illimi\Academics\Models\Question;
 use Illimi\Academics\Requests\StoreQuestionRequest;
 use Illimi\Academics\Requests\UpdateQuestionRequest;
 use Illimi\Academics\Resources\QuestionResource;
@@ -29,6 +30,7 @@ class QuestionController extends BaseController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Question::class);
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
             'question_bank_id' => $request->query('question_bank_id'),
@@ -53,6 +55,7 @@ class QuestionController extends BaseController
      */
     public function store(StoreQuestionRequest $request)
     {
+        $this->authorize('create', Question::class);
         $question = $this->service->createQuestion($request->validated());
         $question = $this->service->findQuestionById($question->id) ?? $question;
 
@@ -74,6 +77,10 @@ class QuestionController extends BaseController
 
     public function update(UpdateQuestionRequest $request, string $id)
     {
+        $existing = $this->service->findQuestionById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $question = $this->service->updateQuestion($id, $request->validated());
 
         if (! $question) {
@@ -88,6 +95,9 @@ class QuestionController extends BaseController
     public function destroy(string $id)
     {
         $question = $this->service->findQuestionById($id);
+        if ($question) {
+            $this->authorize('delete', $question);
+        }
         $deleted = $this->service->deleteQuestion($id);
 
         if (! $deleted) {

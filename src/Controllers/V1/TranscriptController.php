@@ -8,6 +8,7 @@ use Illimi\Academics\Requests\GenerateTranscriptRequest;
 use Illimi\Academics\Resources\TranscriptResource;
 use Illimi\Academics\Services\TranscriptService;
 use Illuminate\Http\Request;
+use Illimi\Students\Models\Student;
 
 class TranscriptController extends BaseController
 {
@@ -27,6 +28,14 @@ class TranscriptController extends BaseController
      */
     public function show(Request $request, string $studentId)
     {
+        $user = auth()->user();
+        if ($user?->hasRole('student')) {
+            $ownStudentId = $this->resolveStudentIdForUser();
+            if (! $ownStudentId || (string) $studentId !== (string) $ownStudentId) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
+
         $academicSession = $request->query('academic_session');
         $term = $request->query('term');
 
@@ -54,10 +63,27 @@ class TranscriptController extends BaseController
      */
     public function generate(GenerateTranscriptRequest $request, string $studentId)
     {
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
+            return $this->response->error('Not allowed', 403);
+        }
+
         $payload = $request->validated();
 
         $transcript = $this->service->generateTranscript($studentId, $payload['academic_session'], $payload['term'] ?? null);
 
         return $this->response->success(new TranscriptResource($transcript), 'Transcript generated successfully', 201);
+    }
+
+    protected function resolveStudentIdForUser(): ?string
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return null;
+        }
+
+        return Student::query()
+            ->where('organization_id', $user->organization_id)
+            ->where('user_id', $user->id)
+            ->value('id');
     }
 }

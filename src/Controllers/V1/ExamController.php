@@ -14,6 +14,7 @@ use Illimi\Academics\Resources\ExamAttemptResource;
 use Illimi\Academics\Resources\ExamResource;
 use Illimi\Academics\Services\ExamService;
 use Illuminate\Http\Request;
+use Illimi\Students\Models\Student;
 
 class ExamController extends BaseController
 {
@@ -33,6 +34,7 @@ class ExamController extends BaseController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Exam::class);
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
             'class_id' => $request->query('class_id'),
@@ -58,7 +60,7 @@ class ExamController extends BaseController
      */
     public function store(StoreExamRequest $request)
     {
-        // $this->authorize('create', Exam::class);
+        $this->authorize('create', Exam::class);
 
         $exam = $this->service->create($request->validated());
         $exam = $this->service->findById($exam->id) ?? $exam;
@@ -82,6 +84,9 @@ class ExamController extends BaseController
     public function update(UpdateExamRequest $request, string $id)
     {
         $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $exam = $this->service->update($id, $request->validated());
 
         if (! $exam) {
@@ -99,6 +104,9 @@ class ExamController extends BaseController
     public function destroy(string $id)
     {
         $exam = $this->service->findById($id);
+        if ($exam) {
+            $this->authorize('delete', $exam);
+        }
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
@@ -124,6 +132,14 @@ class ExamController extends BaseController
     public function start(StartExamRequest $request, string $id)
     {
         $payload = $request->validated();
+        $user = auth()->user();
+
+        if ($user?->hasRole('student')) {
+            $ownStudentId = $this->resolveStudentIdForUser();
+            if (! $ownStudentId || (string) $payload['student_id'] !== (string) $ownStudentId) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
 
         $attempt = $this->service->startExam($id, $payload['student_id'], [
             'ip_address' => $payload['ip_address'] ?? null,
@@ -145,6 +161,14 @@ class ExamController extends BaseController
     public function submit(SubmitExamAttemptRequest $request, string $id)
     {
         $payload = $request->validated();
+        $user = auth()->user();
+
+        if ($user?->hasRole('student')) {
+            $ownStudentId = $this->resolveStudentIdForUser();
+            if (! $ownStudentId || (string) $payload['student_id'] !== (string) $ownStudentId) {
+                return $this->response->error('Not allowed', 403);
+            }
+        }
 
         $attempt = $this->service->submitExam($id, $payload['student_id'], $payload['answers']);
 
@@ -162,6 +186,10 @@ class ExamController extends BaseController
      */
     public function results(Request $request, string $id)
     {
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal', 'teacher'])) {
+            return $this->response->error('Not allowed', 403);
+        }
+
         $perPage = (int) $request->query('per_page', 15);
         $attempts = $this->service->getResults($id, $perPage);
 
@@ -179,9 +207,30 @@ class ExamController extends BaseController
      */
     public function itemAnalysis(string $id)
     {
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal', 'teacher'])) {
+            return $this->response->error('Not allowed', 403);
+        }
+
+        $exam = $this->service->findById($id);
+        if ($exam) {
+            $this->authorize('view', $exam);
+        }
         $analysis = $this->service->getItemAnalysis($id);
 
         return $this->response->success($analysis, 'Item analysis retrieved successfully');
+    }
+
+    protected function resolveStudentIdForUser(): ?string
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return null;
+        }
+
+        return Student::query()
+            ->where('organization_id', $user->organization_id)
+            ->where('user_id', $user->id)
+            ->value('id');
     }
 
     protected function examPayload(object $exam): array

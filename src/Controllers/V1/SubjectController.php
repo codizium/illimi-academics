@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
+use Illimi\Academics\Models\Subject;
 use Illimi\Academics\Requests\StoreSubjectRequest;
 use Illimi\Academics\Requests\UpdateSubjectRequest;
 use Illimi\Academics\Resources\SubjectResource;
@@ -29,6 +30,7 @@ class SubjectController extends BaseController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Subject::class);
         $perPage = (int) $request->query('per_page', 15);
         $subjects = $this->service->list([], $perPage);
 
@@ -46,6 +48,7 @@ class SubjectController extends BaseController
      */
     public function store(StoreSubjectRequest $request)
     {
+        $this->authorize('create', Subject::class);
         $subject = $this->service->create($request->validated());
 
         event(new AcademicEntityChanged('subject', 'created', $this->subjectPayload($subject)));
@@ -66,6 +69,10 @@ class SubjectController extends BaseController
 
     public function update(UpdateSubjectRequest $request, string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $subject = $this->service->update($id, $request->validated());
 
         if (! $subject) {
@@ -80,6 +87,9 @@ class SubjectController extends BaseController
     public function destroy(string $id)
     {
         $subject = $this->service->findById($id);
+        if ($subject) {
+            $this->authorize('delete', $subject);
+        }
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {

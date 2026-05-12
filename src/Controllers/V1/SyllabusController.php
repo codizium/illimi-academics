@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
+use Illimi\Academics\Models\Syllabus;
 use Illimi\Academics\Requests\StoreSyllabusRequest;
 use Illimi\Academics\Requests\UpdateSyllabusRequest;
 use Illimi\Academics\Resources\SyllabusResource;
@@ -29,6 +30,7 @@ class SyllabusController extends BaseController
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Syllabus::class);
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
             'subject_id' => $request->query('subject_id'),
@@ -51,6 +53,7 @@ class SyllabusController extends BaseController
      */
     public function store(StoreSyllabusRequest $request)
     {
+        $this->authorize('create', Syllabus::class);
         $syllabus = $this->service->create($request->validated());
         $syllabus = $this->service->findById($syllabus->id) ?? $syllabus;
 
@@ -72,6 +75,10 @@ class SyllabusController extends BaseController
 
     public function update(UpdateSyllabusRequest $request, string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $syllabus = $this->service->update($id, $request->validated());
 
         if (! $syllabus) {
@@ -88,6 +95,9 @@ class SyllabusController extends BaseController
     public function destroy(string $id)
     {
         $syllabus = $this->service->findById($id);
+        if ($syllabus) {
+            $this->authorize('delete', $syllabus);
+        }
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {

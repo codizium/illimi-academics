@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Models\SchemeOfWork;
+use Illimi\Academics\Models\LessonPlan;
 use Illimi\Academics\Requests\StoreLessonPlanRequest;
 use Illimi\Academics\Requests\UpdateLessonPlanRequest;
 use Illimi\Academics\Resources\LessonPlanResource;
@@ -21,6 +22,7 @@ class LessonPlanController extends BaseController
 
     public function index(Request $request)
     {
+        $this->authorize('viewAny', LessonPlan::class);
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter($request->only(['scheme_of_work_id', 'teacher_id', 'status']));
 
@@ -31,6 +33,7 @@ class LessonPlanController extends BaseController
 
     public function store(StoreLessonPlanRequest $request)
     {
+        $this->authorize('create', LessonPlan::class);
         $data = $request->validated();
 
         // If teacher_id is not provided, try to default it
@@ -63,6 +66,10 @@ class LessonPlanController extends BaseController
 
     public function update(UpdateLessonPlanRequest $request, string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $plan = $this->service->update($id, $request->validated());
 
         if (! $plan) {
@@ -74,6 +81,10 @@ class LessonPlanController extends BaseController
 
     public function destroy(string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('delete', $existing);
+        }
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {

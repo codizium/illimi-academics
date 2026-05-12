@@ -434,6 +434,147 @@ class ResultService
         ];
     }
 
+    public function reportResultSlip(Report $report, ?string $organizationId = null): ?array
+    {
+        if (! $report->code) {
+            return null;
+        }
+
+        $student = Student::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->find($report->student_id);
+
+        if (! $student) {
+            return null;
+        }
+
+        $academicYear = AcademicYear::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->find($report->academic_year_id);
+
+        $academicTerm = AcademicTerm::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->find($report->academic_term_id);
+
+        if (! $academicYear || ! $academicTerm) {
+            return null;
+        }
+
+        $result = Result::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->with(['academicClass.section'])
+            ->where('student_id', $student->id)
+            ->where('class_id', $report->academic_class_id)
+            ->where('academic_session', $academicYear->name)
+            ->where('term', $academicTerm->name)
+            ->where('status', 'published')
+            ->orderByDesc('published_at')
+            ->orderByDesc('updated_at')
+            ->latest()
+            ->first();
+
+        if (! $result) {
+            return null;
+        }
+
+        $token = Token::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->where('student_id', $student->id)
+            ->where('academic_class_id', $report->academic_class_id)
+            ->where('academic_year_id', $academicYear->id)
+            ->where('academic_term_id', $academicTerm->id)
+            ->where('code', $report->code)
+            ->first();
+
+        if (! $token || ! $token->is_active) {
+            return null;
+        }
+
+        app(TokenService::class)->markAsUsed($token);
+
+        $publicationData = $this->publicationPreview(
+            $result->class_id,
+            $academicYear->id,
+            $academicTerm->id,
+            $organizationId
+        );
+
+        $studentRow = collect($publicationData['students'] ?? [])->firstWhere('student_id', $student->id);
+        $classPublishedCount = Result::query()
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->where('class_id', $result->class_id)
+            ->where('academic_session', $result->academic_session)
+            ->where('term', $result->term)
+            ->where('status', 'published')
+            ->count();
+        $studentRating = DB::table('illimi_gradebook_student_ratings')
+            ->when($organizationId, fn ($query) => $query->where('organization_id', $organizationId))
+            ->where('student_id', $student->id)
+            ->where('academic_class_id', $result->class_id)
+            ->where('academic_year_id', $academicYear->id)
+            ->where('academic_term_id', $academicTerm->id)
+            ->first();
+
+        return [
+            'student' => [
+                'id' => $student->id,
+                'full_name' => trim($student->full_name),
+                'admission_number' => $student->admission_number,
+            ],
+            'class' => $publicationData['class'] ?? [
+                'id' => $result->academicClass?->id,
+                'name' => $result->academicClass ? $this->classDisplayName($result->academicClass) : null,
+            ],
+            'academic_year' => [
+                'id' => $academicYear->id,
+                'name' => $academicYear->name,
+            ],
+            'academic_term' => [
+                'id' => $academicTerm->id,
+                'name' => $academicTerm->name,
+            ],
+            'summary' => [
+                'position' => $result->position_in_class,
+                'out_of' => $classPublishedCount,
+                'subject_count' => count($studentRow['assessments'] ?? []),
+                'overall_total' => (float) ($studentRow['total_score'] ?? $result->total_score ?? 0),
+                'average_score' => (float) ($studentRow['average_score'] ?? 0),
+                'grade' => $result->grade,
+                'remark' => $result->remark,
+            ],
+            'assessments' => $studentRow['assessments'] ?? [],
+            'student_ratings' => [
+                'effective_assessment' => $this->normalizeStudentRatingEntries(
+                    json_decode($studentRating?->effective_assessment ?? '[]', true) ?: [],
+                    [
+                        'attentiveness' => 'Attentiveness',
+                        'conduct' => 'Conduct',
+                        'neatness' => 'Neatness',
+                        'politeness' => 'Politeness',
+                        'punctuality' => 'Punctuality',
+                        'relationship' => 'Relationship',
+                    ]
+                ),
+                'psychomotor_assessment' => $this->normalizeStudentRatingEntries(
+                    json_decode($studentRating?->psychomotor_assessment ?? '[]', true) ?: [],
+                    [
+                        'assignment' => 'Assignment',
+                        'construction' => 'Construction',
+                        'fluency' => 'Fluency',
+                        'hand_writing' => 'Hand Writing',
+                        'sport_and_games' => 'Sport and Games',
+                    ]
+                ),
+            ],
+            'published_result' => [
+                'id' => $result->id,
+                'published_at' => $result->published_at?->toIso8601String(),
+                'token' => $report->code,
+                'report_id' => $report->id,
+            ],
+        ];
+    }
+
     protected function syncPublishedReportToken(Result $result): void
     {
         $academicYear = $this->resolveAcademicYearForSession($result->organization_id, $result->academic_session);

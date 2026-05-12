@@ -9,10 +9,20 @@
                 <span class="text-secondary-light">/ Results</span>
             </div>
         </div>
-        <a href="/academics/results/publish" class="btn btn-primary-600 d-flex align-items-center gap-6">
-            <span class="d-flex text-md"><i class="ri-send-plane-2-line"></i></span>
-            Publish Results
-        </a>
+        @php
+            $resultsUser = auth()->user();
+            $canPublishResults =
+                $resultsUser &&
+                ($resultsUser->hasRole('admin') ||
+                    $resultsUser->hasRole('super-admin') ||
+                    $resultsUser->hasRole('principal'));
+        @endphp
+        @if ($canPublishResults)
+            <a href="/academics/results/publish" class="btn btn-primary-600 d-flex align-items-center gap-6">
+                <span class="d-flex text-md"><i class="ri-send-plane-2-line"></i></span>
+                Publish Results
+            </a>
+        @endif
     </div>
 
     <div class="card h-100">
@@ -34,7 +44,7 @@
                             <th>Total</th>
                             {{-- <th>Grade</th> --}}
                             <th>Status</th>
-                            {{-- <th>Action</th> --}}
+                            {{-- <th class="text-center">Action</th> --}}
                         </tr>
                     </thead>
                     <tbody id="resultsTableBody">
@@ -47,7 +57,7 @@
                                 <td>{{ $result->total_score ?? '—' }}</td>
                                 {{-- <td>{{ $result->grade ?: '—' }}</td> --}}
                                 <td>{{ $result->status?->label() ?? $result->status ?? '—' }}</td>
-                                {{-- <td><a href="/academics/results" class="text-primary-600">View</a></td> --}}
+                                {{-- <td class="text-center"><a href="#" class="btn btn-sm btn-outline-primary-600">View</a></td> --}}
                             </tr>
                         @empty
                             <tr>

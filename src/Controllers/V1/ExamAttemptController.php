@@ -7,6 +7,7 @@ use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Resources\ExamAttemptResource;
 use Illimi\Academics\Services\ExamService;
 use Illuminate\Http\Request;
+use Illimi\Students\Models\Student;
 
 class ExamAttemptController extends BaseController
 {
@@ -27,14 +28,36 @@ class ExamAttemptController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $user = auth()->user();
+        $studentIdFromUser = $this->resolveStudentIdForUser();
+
         $filters = array_filter([
             'exam_id' => $request->query('exam_id'),
-            'student_id' => $request->query('student_id'),
+            'student_id' => $user?->hasRole('student')
+                ? $studentIdFromUser
+                : $request->query('student_id'),
             'status' => $request->query('status'),
         ], fn ($value) => $value !== null && $value !== '');
+
+        if ($user?->hasRole('student') && ! $studentIdFromUser) {
+            return $this->response->error('Student profile not found', 403);
+        }
 
         $attempts = $this->service->listAttempts($filters, $perPage);
 
         return $this->response->success(ExamAttemptResource::collection($attempts), 'Exam attempts retrieved successfully');
+    }
+
+    protected function resolveStudentIdForUser(): ?string
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return null;
+        }
+
+        return Student::query()
+            ->where('organization_id', $user->organization_id)
+            ->where('user_id', $user->id)
+            ->value('id');
     }
 }

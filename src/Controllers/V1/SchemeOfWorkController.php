@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Models\Syllabus;
+use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Requests\StoreSchemeOfWorkRequest;
 use Illimi\Academics\Requests\UpdateSchemeOfWorkRequest;
 use Illimi\Academics\Resources\SchemeOfWorkResource;
@@ -21,6 +22,7 @@ class SchemeOfWorkController extends BaseController
 
     public function index(Request $request)
     {
+        $this->authorize('viewAny', SchemeOfWork::class);
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter($request->only(['syllabus_id', 'academic_year_id', 'academic_term_id', 'teacher_id']));
 
@@ -31,6 +33,7 @@ class SchemeOfWorkController extends BaseController
 
     public function store(StoreSchemeOfWorkRequest $request)
     {
+        $this->authorize('create', SchemeOfWork::class);
         $data = $request->validated();
 
         // If teacher_id is not provided, try to default it
@@ -63,6 +66,10 @@ class SchemeOfWorkController extends BaseController
 
     public function update(UpdateSchemeOfWorkRequest $request, string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('update', $existing);
+        }
         $scheme = $this->service->update($id, $request->validated());
 
         if (! $scheme) {
@@ -74,6 +81,10 @@ class SchemeOfWorkController extends BaseController
 
     public function destroy(string $id)
     {
+        $existing = $this->service->findById($id);
+        if ($existing) {
+            $this->authorize('delete', $existing);
+        }
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
