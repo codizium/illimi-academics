@@ -6,6 +6,8 @@ use Illimi\Staff\Models\Staff;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illimi\Academics\Models\AcademicTerm;
+use Illimi\Academics\Models\AcademicYear;
 
 abstract class AcademicsWebController
 {
@@ -57,5 +59,54 @@ abstract class AcademicsWebController
     protected function staffId(): ?string
     {
         return Staff::where('user_id', auth()->id())->first()?->id;
+    }
+
+    protected function selectedAcademicYearId(): ?string
+    {
+        return request('academic_year_id')
+            ?: session('academic_context.academic_year_id');
+    }
+
+    protected function selectedAcademicTermId(): ?string
+    {
+        return request('academic_term_id')
+            ?: session('academic_context.academic_term_id');
+    }
+
+    protected function selectedAcademicPeriod(): array
+    {
+        $academicYears = $this->queryFor(AcademicYear::class)
+            ->orderByDesc('start_date')
+            ->orderBy('name')
+            ->get(['id', 'name', 'status']);
+
+        $academicTerms = $this->queryFor(AcademicTerm::class)
+            ->orderBy('start_date')
+            ->orderBy('name')
+            ->get(['id', 'name', 'status', 'academic_year_id']);
+
+        $selectedAcademicYearId = $this->selectedAcademicYearId()
+            ?: $academicYears->firstWhere('status', 'active')?->id
+            ?: $academicYears->first()?->id;
+
+        $termsForYear = $academicTerms
+            ->filter(fn (AcademicTerm $term) => ! $selectedAcademicYearId || $term->academic_year_id === $selectedAcademicYearId)
+            ->values();
+
+        $selectedAcademicTermId = $this->selectedAcademicTermId()
+            ?: $termsForYear->firstWhere('status', 'active')?->id
+            ?: $termsForYear->first()?->id;
+
+        if ($selectedAcademicTermId && ! $termsForYear->contains(fn (AcademicTerm $term) => $term->id === $selectedAcademicTermId)) {
+            $selectedAcademicTermId = $termsForYear->firstWhere('status', 'active')?->id ?: $termsForYear->first()?->id;
+        }
+
+        return [
+            'academicYears' => $academicYears,
+            'academicTerms' => $academicTerms,
+            'termsForYear' => $termsForYear,
+            'selectedAcademicYearId' => $selectedAcademicYearId,
+            'selectedAcademicTermId' => $selectedAcademicTermId,
+        ];
     }
 }

@@ -29,6 +29,9 @@ class ResultWebController extends AcademicsWebController
     {
         $user = auth()->user();
         $organizationId = $this->organizationId() ?? $user?->organization_id;
+        $period = $this->selectedAcademicPeriod();
+        $selectedAcademicYearId = $period['selectedAcademicYearId'];
+        $selectedAcademicTermId = $period['selectedAcademicTermId'];
 
         // Students see their Gradebook Report cards
         if ($user?->hasRole('student')) {
@@ -49,6 +52,8 @@ class ResultWebController extends AcademicsWebController
                     )
                 )
                 ->where('student_id', $studentRecord->id)
+                ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
+                ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
                 ->with(['student', 'academicClass.section', 'academicYear', 'academicTerm'])
                 ->latest()
                 ->get()
@@ -97,6 +102,8 @@ class ResultWebController extends AcademicsWebController
         // Admins / staff see academic Result records
         $query = $this->queryFor(Result::class)
             ->with(['student', 'academicClass', 'academicYear', 'academicTerm'])
+            ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
+            ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
             ->latest();
 
         $results = $query->get()->map(fn ($r) => [
@@ -112,13 +119,16 @@ class ResultWebController extends AcademicsWebController
             'published_at'     => $r->published_at?->toISOString(),
         ])->values();
 
-        return Inertia::render('Academics/Results', compact('results'));
+        return Inertia::render('Academics/Results', compact('results', 'selectedAcademicYearId', 'selectedAcademicTermId'));
     }
 
     public function tokens()
     {
         $user = auth()->user();
         abort_unless($user?->hasRole('student'), 403);
+        $period = $this->selectedAcademicPeriod();
+        $selectedAcademicYearId = $period['selectedAcademicYearId'];
+        $selectedAcademicTermId = $period['selectedAcademicTermId'];
 
         $organizationId = $this->organizationId() ?? $user?->organization_id;
 
@@ -142,6 +152,8 @@ class ResultWebController extends AcademicsWebController
                 )
             )
             ->where('student_id', $student->id)
+            ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
+            ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
             ->orderByDesc('assigned_at')
             ->orderByDesc('created_at')
             ->limit(100)
@@ -171,20 +183,11 @@ class ResultWebController extends AcademicsWebController
     public function publish(Request $request)
     {
         $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
-        $academicYears = $this->queryFor(AcademicYear::class)->orderByDesc('start_date')->get();
-
-        $selectedAcademicYearId = $request->query('academic_year_id')
-            ?: $academicYears->firstWhere('status', 'active')?->id
-            ?: $academicYears->first()?->id;
-
-        $academicTerms = $this->queryFor(AcademicTerm::class)
-            ->when($selectedAcademicYearId, fn ($query) => $query->where('academic_year_id', $selectedAcademicYearId))
-            ->orderBy('start_date')
-            ->get();
-
-        $selectedAcademicTermId = $request->query('academic_term_id')
-            ?: $academicTerms->firstWhere('status', 'active')?->id
-            ?: $academicTerms->first()?->id;
+        $period = $this->selectedAcademicPeriod();
+        $academicYears = $period['academicYears'];
+        $academicTerms = $period['termsForYear'];
+        $selectedAcademicYearId = $period['selectedAcademicYearId'];
+        $selectedAcademicTermId = $period['selectedAcademicTermId'];
 
         $classSummaries = $this->resultService->publicationScopes(
             $this->organizationId(),

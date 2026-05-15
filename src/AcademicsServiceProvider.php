@@ -92,6 +92,7 @@ class AcademicsServiceProvider extends ServiceProvider
                 'roles' => ['admin', 'super-admin'],
                 'feature' => 'class_management',
                 'children' => [
+                    ['label' => 'Dashboard', 'route' => 'academics.dashboard'],
                     ['label' => 'Sections', 'route' => 'academics.sections.index'],
                     ['label' => 'Classes', 'route' => 'academics.classes.index'],
                     ['label' => 'Classrooms', 'route' => 'academics.classrooms.index'],
@@ -163,7 +164,7 @@ class AcademicsServiceProvider extends ServiceProvider
                     ['label' => 'Syllabi', 'route' => 'academics.syllabi.index'],
                     ['label' => 'Schemes of Work', 'route' => 'academics.scheme_of_work.index'],
                     ['label' => 'Lesson Plans', 'route' => 'academics.lesson_plans.index'],
-                    ['label' => 'Gradebook', 'route' => 'academics.gradebook.index'],
+                    ['label' => 'Gradebook', 'route' => 'gradebook.index'],
                     // ['label' => 'Exams', 'route' => 'academics.exams.index'],
                 ],
             ]);

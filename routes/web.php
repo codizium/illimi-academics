@@ -1,6 +1,7 @@
 <?php
 
 use Illimi\Academics\Controllers\Web\AcademicSettingsWebController;
+use Illimi\Academics\Controllers\Web\AcademicsDashboardWebController;
 use Illimi\Academics\Controllers\Web\AcademicTermWebController;
 use Illimi\Academics\Controllers\Web\AcademicYearWebController;
 use Illimi\Academics\Controllers\Web\AppealWebController;
@@ -42,6 +43,9 @@ Route::middleware(['web', 'auth', 'organization'])
     ->prefix('academics')
     ->name('academics.')
     ->group(function () {
+        Route::get('/dashboard', [AcademicsDashboardWebController::class, 'index'])
+            ->middleware('core.role:admin|super-admin|principal')
+            ->name('dashboard');
         Route::middleware('core.role:admin|super-admin|principal')->group(function () {
             Route::get('/settings', [AcademicSettingsWebController::class, 'index'])->name('settings');
             Route::resource('classes', ClassWebController::class)->only(['index']);

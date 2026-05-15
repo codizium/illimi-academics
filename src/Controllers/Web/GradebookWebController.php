@@ -31,12 +31,12 @@ class GradebookWebController extends AcademicsWebController
         $academicTerms = $this->queryFor(AcademicTerm::class)
             ->orderByDesc('start_date')
             ->get(['id', 'name', 'status', 'academic_year_id']);
-
-        $activeYear = $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
-        $activeTerm = $activeYear
+        $period = $this->selectedAcademicPeriod();
+        $activeYear = $academicYears->firstWhere('id', $period['selectedAcademicYearId']) ?? $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
+        $activeTerm = $academicTerms->firstWhere('id', $period['selectedAcademicTermId']) ?? ($activeYear
             ? ($academicTerms->where('academic_year_id', $activeYear->id)->firstWhere('status', 'active')
                 ?? $academicTerms->where('academic_year_id', $activeYear->id)->first())
-            : null;
+            : null);
 
         return Inertia::render('Academics/Gradebook/Index', compact(
             'entries',
@@ -66,12 +66,12 @@ class GradebookWebController extends AcademicsWebController
         $academicTerms = $this->queryFor(AcademicTerm::class)
             ->orderByDesc('start_date')
             ->get(['id', 'name', 'status', 'academic_year_id']);
-
-        $activeYear = $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
-        $activeTerm = $activeYear
+        $period = $this->selectedAcademicPeriod();
+        $activeYear = $academicYears->firstWhere('id', $period['selectedAcademicYearId']) ?? $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
+        $activeTerm = $academicTerms->firstWhere('id', $period['selectedAcademicTermId']) ?? ($activeYear
             ? ($academicTerms->where('academic_year_id', $activeYear->id)->firstWhere('status', 'active')
                 ?? $academicTerms->where('academic_year_id', $activeYear->id)->first())
-            : null;
+            : null);
 
         return Inertia::render('Academics/Gradebook/Add', compact(
             'students',
