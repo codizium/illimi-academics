@@ -30,6 +30,7 @@ class GradeAppealController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
         $filters = array_filter([
             'student_id' => $request->query('student_id'),
             'result_id' => $request->query('result_id'),

@@ -17,6 +17,7 @@ use Illimi\Academics\Models\GradeScale;
 use Illimi\Gradebook\Models\Report;
 use Illimi\Gradebook\Models\Token as GradebookToken;
 use Illimi\Gradebook\Services\TokenService;
+use Illimi\Gradebook\Models\Token;
 
 class ResultController extends BaseController
 {
@@ -103,6 +104,26 @@ class ResultController extends BaseController
         );
 
         return $this->response->success($preview, 'Publication preview retrieved successfully');
+    }
+
+    public function publicationScopes(Request $request)
+    {
+        if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
+            return $this->response->error('Not allowed', 403);
+        }
+
+        $payload = $request->validate([
+            'academic_year_id' => ['nullable', 'uuid'],
+            'academic_term_id' => ['nullable', 'uuid'],
+        ]);
+
+        $scopes = $this->service->publicationScopes(
+            auth()->user()?->organization_id,
+            $payload['academic_year_id'] ?? null,
+            $payload['academic_term_id'] ?? null
+        );
+
+        return $this->response->success($scopes->values(), 'Publication scopes retrieved successfully');
     }
 
     /**
@@ -355,6 +376,71 @@ class ResultController extends BaseController
             ],
             'gradeScales' => $gradeScales,
         ], 'Report slip retrieved successfully');
+    }
+
+    public function tokens(Request $request)
+    {
+        $user = auth()->user();
+        if (! $user?->hasRole('student')) {
+            return $this->response->error('Not allowed', 403);
+        }
+
+        $perPage = (int) $request->query('per_page', 50);
+        if ($perPage < 1) {
+            $perPage = 50;
+        } elseif ($perPage > 100) {
+            $perPage = 100;
+        }
+
+        $organizationId = optional(function_exists('organization') ? organization() : null)->id
+            ?? $user->organization_id;
+
+        $studentId = Student::query()
+            ->when(
+                $organizationId,
+                fn ($q) => $q->where(fn ($scope) => $scope
+                    ->where('organization_id', $organizationId)
+                    ->orWhereNull('organization_id')
+                )
+            )
+            ->where('user_id', $user->id)
+            ->value('id');
+
+        if (! $studentId) {
+            return $this->response->success([], 'No tokens found');
+        }
+
+        $tokens = Token::query()
+            ->with(['academicClass.section', 'academicYear', 'academicTerm'])
+            ->when(
+                $organizationId,
+                fn ($q) => $q->where(fn ($scope) => $scope
+                    ->where('organization_id', $organizationId)
+                    ->orWhereNull('organization_id')
+                )
+            )
+            ->where('student_id', $studentId)
+            ->orderByDesc('assigned_at')
+            ->orderByDesc('created_at')
+            ->paginate($perPage);
+
+        $payload = $tokens->through(fn (Token $token) => [
+            'id' => $token->id,
+            'code' => $token->code,
+            'is_active' => (bool) $token->is_active,
+            'assigned_at' => $token->assigned_at?->toISOString(),
+            'last_used_at' => $token->last_used_at?->toISOString(),
+            'academic_class' => $token->academicClass
+                ? [
+                    'id' => $token->academicClass->id,
+                    'name' => trim(($token->academicClass->name ?? '').' '.($token->academicClass->section?->name ?? '')),
+                ]
+                : null,
+            'academic_year' => $token->academicYear ? ['id' => $token->academicYear->id, 'name' => $token->academicYear->name] : null,
+            'academic_term' => $token->academicTerm ? ['id' => $token->academicTerm->id, 'name' => $token->academicTerm->name] : null,
+        ]);
+
+        return $this->response->success($payload, 'Tokens retrieved successfully');
     }
 
     protected function normalizeSlipForReportCard(array $slip): array

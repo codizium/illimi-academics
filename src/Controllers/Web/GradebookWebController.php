@@ -15,13 +15,12 @@ class GradebookWebController extends AcademicsWebController
 {
     public function index()
     {
-        $entries = $this->queryFor(GradebookEntry::class)
-            ->with(['student', 'subject', 'academicClass'])
-            ->latest()
-            ->get();
-        $students = $this->queryFor(Student::class)->orderBy('first_name')->orderBy('last_name')->get();
-        $subjects = $this->queryFor(Subject::class)->orderBy('name')->get();
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
+        // Avoid loading the entire gradebook and full student table on initial page load.
+        // The UI fetches students + entries dynamically via API once a class/subject/session/term is selected.
+        $entries = collect();
+        $students = collect();
+        $subjects = $this->queryFor(Subject::class)->orderBy('name')->get(['id', 'name']);
+        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get(['id', 'name']);
         $components = GradeComponentEnum::cases();
         $weightings = config('illimi-academics.default_weightings', []);
 
@@ -54,9 +53,9 @@ class GradebookWebController extends AcademicsWebController
 
     public function create()
     {
-        $students = $this->queryFor(Student::class)->orderBy('first_name')->orderBy('last_name')->get();
-        $subjects = $this->queryFor(Subject::class)->orderBy('name')->get();
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
+        $students = collect();
+        $subjects = $this->queryFor(Subject::class)->orderBy('name')->get(['id', 'name']);
+        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get(['id', 'name']);
         $components = GradeComponentEnum::cases();
         $weightings = config('illimi-academics.default_weightings', []);
 

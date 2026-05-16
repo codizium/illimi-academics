@@ -9,6 +9,13 @@ class SyllabusResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $attachments = $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
+            'id' => $attachment->id,
+            'label' => $attachment->label,
+            'file_type' => $attachment->file_type,
+            'file_url' => $attachment->file_url,
+        ])->values()->all());
+
         return [
             'id' => $this->id,
             'subject_id' => $this->subject_id,
@@ -27,12 +34,9 @@ class SyllabusResource extends JsonResource
             'topics' => $this->topics,
             'is_published' => $this->is_published,
             'attachments_count' => $this->attachments_count ?? $this->whenLoaded('attachments', fn () => $this->attachments->count()),
-            'documents' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
-                'id' => $attachment->id,
-                'label' => $attachment->label,
-                'file_type' => $attachment->file_type,
-                'file_url' => $attachment->file_url,
-            ])->values()->all()),
+            // Backwards compatible naming used by existing UI code.
+            'attachments' => $attachments,
+            'documents' => $attachments,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

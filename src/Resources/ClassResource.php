@@ -36,11 +36,17 @@ class ClassResource extends JsonResource
                     'id' => $this->classTeacher->id,
                     'first_name' => $this->classTeacher->first_name ?? null,
                     'last_name' => $this->classTeacher->last_name ?? null,
+                    'full_name' => $this->classTeacher->full_name
+                        ?? trim(($this->classTeacher->first_name ?? '').' '.($this->classTeacher->last_name ?? '')),
                     'email' => $this->classTeacher->email ?? null,
+                    'photo_url' => method_exists($this->classTeacher, 'getAttachmentUrl')
+                        ? $this->classTeacher->getAttachmentUrl('avatar')
+                        : null,
                 ];
             }),
             'class_teacher_name' => $this->whenLoaded('classTeacher', fn () => trim(($this->classTeacher->first_name ?? '').' '.($this->classTeacher->last_name ?? ''))),
             'capacity' => $this->capacity,
+            'students_count' => $this->whenCounted('students', fn () => $this->students_count),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -30,6 +30,7 @@ class GradeScaleController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
         $scales = $this->service->list($perPage);
 
         return $this->response->success(GradeScaleResource::collection($scales), 'Grade scales retrieved successfully');

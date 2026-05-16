@@ -9,13 +9,33 @@ class ClassService
 {
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = AcademicClass::query();
+        $query = AcademicClass::query()
+            ->with(['classTeacher', 'section', 'classroom'])
+            ->withCount('students');
+
+        if (! empty($filters['id'])) {
+            $query->where('id', $filters['id']);
+        }
+
+        if (! empty($filters['name'])) {
+            $query->where('name', $filters['name']);
+        }
 
         if (! empty($filters['level'])) {
             $query->where('level', $filters['level']);
         }
 
-        $query->where($filters)->with('section');
+        if (! empty($filters['section_id'])) {
+            $query->where('section_id', $filters['section_id']);
+        }
+
+        if (! empty($filters['classroom_id'])) {
+            $query->where('classroom_id', $filters['classroom_id']);
+        }
+
+        if (! empty($filters['class_teacher_id'])) {
+            $query->where('class_teacher_id', $filters['class_teacher_id']);
+        }
 
         return $query->latest()->paginate($perPage);
     }
@@ -41,7 +61,8 @@ class ClassService
     public function findById(string $id): ?AcademicClass
     {
         return AcademicClass::query()
-            ->with('classTeacher', 'section', 'classroom')
+            ->with(['classTeacher', 'section', 'classroom'])
+            ->withCount('students')
             ->find($id);
     }
 

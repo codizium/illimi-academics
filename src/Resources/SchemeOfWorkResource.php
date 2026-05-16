@@ -9,6 +9,13 @@ class SchemeOfWorkResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $attachments = $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
+            'id' => $attachment->id,
+            'label' => $attachment->label,
+            'file_type' => $attachment->file_type,
+            'file_url' => $attachment->file_url,
+        ])->values()->all());
+
         return [
             'id' => $this->id,
             'syllabus_id' => $this->syllabus_id,
@@ -29,7 +36,7 @@ class SchemeOfWorkResource extends JsonResource
             'assessment_methods' => $this->assessment_methods ?? [],
             'remarks' => $this->remarks,
             'status' => $this->status,
-            'attachments' => $this->whenLoaded('attachments'),
+            'attachments' => $attachments,
             'lesson_plans' => $this->whenLoaded('lessonPlans', fn () => LessonPlanResource::collection($this->lessonPlans)),
             'lesson_plans_count' => $this->whenCounted('lessonPlans'),
             'created_at' => $this->created_at,

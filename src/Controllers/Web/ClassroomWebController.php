@@ -2,18 +2,15 @@
 
 namespace Illimi\Academics\Controllers\Web;
 
-use Illimi\Academics\Models\Classroom;
 use Inertia\Inertia;
 
 class ClassroomWebController extends AcademicsWebController
 {
     public function index()
     {
-        $classrooms = $this->queryFor(Classroom::class)
-            ->withCount('academicClasses')
-            ->orderBy('name')
-            ->get();
-
-        return Inertia::render('Academics/Classrooms', compact('classrooms'));
+        // Detach web UI from backend queries: the frontend loads data via API.
+        return Inertia::render('Academics/Classrooms', [
+            'classrooms' => [],
+        ]);
     }
 }

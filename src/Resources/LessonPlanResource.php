@@ -9,6 +9,13 @@ class LessonPlanResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $attachments = $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
+            'id' => $attachment->id,
+            'label' => $attachment->label,
+            'file_type' => $attachment->file_type,
+            'file_url' => $attachment->file_url,
+        ])->values()->all());
+
         return [
             'id' => $this->id,
             'scheme_of_work_id' => $this->scheme_of_work_id,
@@ -25,7 +32,7 @@ class LessonPlanResource extends JsonResource
             'conclusion' => $this->conclusion,
             'teaching_aids' => $this->teaching_aids ?? [],
             'status' => $this->status,
-            'attachments' => $this->whenLoaded('attachments'),
+            'attachments' => $attachments,
             'is_completed' => $this->is_completed,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

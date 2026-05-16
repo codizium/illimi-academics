@@ -12,44 +12,40 @@ class ExamWebController extends AcademicsWebController
 {
     public function index()
     {
-        $exams = $this->queryFor(Exam::class)
-            ->with(['subject', 'academicClass.section'])
-            ->latest()
-            ->paginate(15);
-        $subjects = $this->queryFor(Subject::class)
-            ->with(['classes' => fn ($query) => $query->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-        $classes = $this->queryFor(AcademicClass::class)->with('section')->orderBy('name')->get();
-
-        return Inertia::render('Academics/Exams', compact('exams', 'subjects', 'classes'));
+        // Detach web UI from backend queries: the frontend loads data via API.
+        return Inertia::render('Academics/Exams', [
+            'exams' => [
+                'data' => [],
+                'current_page' => 1,
+                'last_page' => 1,
+                'per_page' => 15,
+                'total' => 0,
+                'next_page_url' => null,
+            ],
+            'subjects' => [],
+            'classes' => [],
+        ]);
     }
 
     public function create()
     {
-        $subjects = $this->queryFor(Subject::class)
-            ->with(['classes' => fn ($query) => $query->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-        $classes = $this->queryFor(AcademicClass::class)->with('section')->orderBy('name')->get();
-
-        return Inertia::render('Academics/ExamAdd', compact('subjects', 'classes'));
+        return Inertia::render('Academics/ExamAdd', [
+            'subjects' => [],
+            'classes' => [],
+        ]);
     }
 
     public function attempts()
     {
-        $attempts = $this->queryFor(ExamAttempt::class)
-            ->with(['exam', 'student'])
-            ->latest()
-            ->get();
-
-        return Inertia::render('Academics/ExamAttempts', compact('attempts'));
+        return Inertia::render('Academics/ExamAttempts', [
+            'attempts' => [],
+        ]);
     }
 
     public function itemAnalysis()
     {
-        $exams = $this->queryFor(Exam::class)->orderByDesc('starts_at')->get();
-
-        return Inertia::render('Academics/ItemAnalysis', compact('exams'));
+        return Inertia::render('Academics/ItemAnalysis', [
+            'exams' => [],
+        ]);
     }
 }

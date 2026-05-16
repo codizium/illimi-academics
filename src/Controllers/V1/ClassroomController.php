@@ -28,6 +28,7 @@ class ClassroomController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
 
         $classrooms = $this->service->list([], $perPage);
 

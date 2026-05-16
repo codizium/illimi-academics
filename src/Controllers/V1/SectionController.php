@@ -5,6 +5,7 @@ namespace Illimi\Academics\Controllers\V1;
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
+use Illimi\Academics\Resources\SectionResource;
 use Illimi\Academics\Services\SectionService;
 use Illuminate\Http\Request;
 
@@ -27,10 +28,11 @@ class SectionController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
 
         $sections = $this->service->list([], $perPage);
 
-        return $this->response->success($sections, 'Sections retrieved successfully');
+        return $this->response->success(SectionResource::collection($sections), 'Sections retrieved successfully');
     }
 
     /**
@@ -54,7 +56,7 @@ class SectionController extends BaseController
 
         event(AcademicEntityChanged::fromModel('section', 'created', $section));
 
-        return $this->response->success($section, 'Section created successfully', 201);
+        return $this->response->success(new SectionResource($section), 'Section created successfully', 201);
     }
 
     public function show(string $id)
@@ -65,7 +67,7 @@ class SectionController extends BaseController
             return $this->response->error('Section not found', 404);
         }
 
-        return $this->response->success($section, 'Section retrieved successfully');
+        return $this->response->success(new SectionResource($section), 'Section retrieved successfully');
     }
 
     public function update(Request $request, string $id)
@@ -83,7 +85,7 @@ class SectionController extends BaseController
 
         event(AcademicEntityChanged::fromModel('section', 'updated', $section));
 
-        return $this->response->success($section, 'Section updated successfully');
+        return $this->response->success(new SectionResource($section), 'Section updated successfully');
     }
 
     public function destroy(string $id)

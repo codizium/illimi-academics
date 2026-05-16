@@ -10,16 +10,17 @@ class SyllabusWebController extends AcademicsWebController
 {
     public function index()
     {
-        $syllabi = $this->queryFor(Syllabus::class)
-            ->with(['subject', 'attachments'])
-            ->withCount('attachments')
-            ->latest()
-            ->paginate(20);
-
-        $subjects = $this->queryFor(Subject::class)
-            ->orderBy('name')
-            ->get();
-
-        return Inertia::render('Academics/Syllabi', compact('syllabi', 'subjects'));
+        // Detach web UI from backend queries: the frontend loads data via API.
+        return Inertia::render('Academics/Syllabi', [
+            'syllabi' => [
+                'data' => [],
+                'current_page' => 1,
+                'last_page' => 1,
+                'per_page' => 20,
+                'total' => 0,
+                'next_page_url' => null,
+            ],
+            'subjects' => [],
+        ]);
     }
 }

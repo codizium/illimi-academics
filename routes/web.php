@@ -24,7 +24,7 @@ use Illimi\Academics\Controllers\Web\SyllabusWebController;
 use Illimi\Academics\Controllers\Web\TranscriptWebController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'organization'])
+Route::middleware(['web'])
     ->prefix('academics')
     ->name('academics.')
     ->group(function () {
@@ -32,14 +32,7 @@ Route::middleware(['web', 'organization'])
         Route::get('/result-check/view', [ResultWebController::class, 'showCheck'])->name('results.check.view');
     });
 
-Route::middleware(['web', 'organization'])
-    ->prefix('academics')
-    ->group(function () {
-        Route::get('/result-check', [ResultWebController::class, 'check'])->name('results.check');
-        Route::get('/result-check/view', [ResultWebController::class, 'showCheck'])->name('results.show-check');
-    });
-
-Route::middleware(['web', 'auth', 'organization'])
+Route::middleware(['web', 'auth'])
     ->prefix('academics')
     ->name('academics.')
     ->group(function () {

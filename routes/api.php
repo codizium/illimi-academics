@@ -23,7 +23,7 @@ use Illimi\Academics\Controllers\V1\SyllabusController;
 use Illimi\Academics\Controllers\V1\TranscriptController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organization'])->group(function () {
+Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum'])->group(function () {
     Route::prefix('ai')->middleware('core.role:admin|super-admin|principal|teacher')->group(function () {
         Route::post('syllabi/generate', [CurriculumAiController::class, 'generateSyllabus'])->name('v1.academics.ai.syllabi.generate');
         Route::post('schemes-of-work/generate', [CurriculumAiController::class, 'generateSchemeOfWork'])->name('v1.academics.ai.schemes_of_work.generate');
@@ -43,14 +43,27 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organizat
         Route::apiResource('lesson-plans', LessonPlanController::class)->names('v1.academics.lesson_plans');
     });
 
+    // Academic years/terms: readable by teachers; writable only by admin/principal.
+    Route::middleware('core.role:admin|super-admin|principal|teacher')->group(function () {
+        Route::get('academic-years', [AcademicYearController::class, 'index'])->name('v1.academics.academic_years.index');
+        Route::get('academic-years/{academic_year}', [AcademicYearController::class, 'show'])->name('v1.academics.academic_years.show');
+        Route::get('terms', [AcademicTermController::class, 'index'])->name('v1.academics.terms.index');
+        Route::get('terms/{term}', [AcademicTermController::class, 'show'])->name('v1.academics.terms.show');
+    });
+
     Route::middleware('core.role:admin|super-admin|principal')->group(function () {
-        Route::apiResource('academic-years', AcademicYearController::class)->names('v1.academics.academic_years');
+        Route::post('academic-years', [AcademicYearController::class, 'store'])->name('v1.academics.academic_years.store');
+        Route::put('academic-years/{academic_year}', [AcademicYearController::class, 'update'])->name('v1.academics.academic_years.update');
+        Route::delete('academic-years/{academic_year}', [AcademicYearController::class, 'destroy'])->name('v1.academics.academic_years.destroy');
         Route::post('academic/years/change', [AcademicYearController::class, 'changeAcademicYear'])->name('v1.academics.academic_years.change');
-        Route::apiResource('terms', AcademicTermController::class)->names('v1.academics.terms');
+        Route::post('terms', [AcademicTermController::class, 'store'])->name('v1.academics.terms.store');
+        Route::put('terms/{term}', [AcademicTermController::class, 'update'])->name('v1.academics.terms.update');
+        Route::delete('terms/{term}', [AcademicTermController::class, 'destroy'])->name('v1.academics.terms.destroy');
         Route::post('academic/terms/change', [AcademicTermController::class, 'changeAcademicTerm'])->name('v1.academics.terms.change');
         Route::apiResource('grade-scales', GradeScaleController::class)->names('v1.academics.grade_scales');
 
         Route::get('results/publication-preview', [ResultController::class, 'publicationPreview'])->name('v1.academics.results.publication_preview');
+        Route::get('results/publication-scopes', [ResultController::class, 'publicationScopes'])->name('v1.academics.results.publication_scopes');
         Route::post('results/publish', [ResultController::class, 'publish'])->name('v1.academics.results.publish');
         Route::post('results/unpublish', [ResultController::class, 'unpublish'])->name('v1.academics.results.unpublish');
 
@@ -63,13 +76,23 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum', 'organizat
     // Student/Teacher/Admin readable endpoints (controller still enforces student scoping).
     Route::middleware('core.role:admin|super-admin|principal|teacher|student|parent')->group(function () {
         Route::apiResource('results', ResultController::class)->only(['index', 'show'])->names('v1.academics.results');
-        Route::get('results/slip', [ResultController::class, 'slip'])->name('v1.academics.results.slip');
-        Route::get('reports/{reportId}/slip', [ResultController::class, 'reportSlip'])->name('v1.academics.reports.slip');
+        Route::get('results/slip', [ResultController::class, 'slip'])
+            ->middleware('throttle:30,1')
+            ->name('v1.academics.results.slip');
+        Route::get('reports/{reportId}/slip', [ResultController::class, 'reportSlip'])
+            ->middleware('throttle:30,1')
+            ->name('v1.academics.reports.slip');
 
         Route::apiResource('transcripts', TranscriptController::class)
             ->only(['show'])
             ->parameters(['transcripts' => 'studentId'])
             ->names('v1.academics.transcripts');
+    });
+
+    Route::middleware('core.role:student')->group(function () {
+        Route::get('results/tokens', [ResultController::class, 'tokens'])
+            ->middleware('throttle:10,1')
+            ->name('v1.academics.results.tokens');
     });
 
     Route::middleware('core.role:admin|super-admin|principal|teacher|student')->group(function () {

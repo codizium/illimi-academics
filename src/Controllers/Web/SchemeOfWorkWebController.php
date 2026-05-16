@@ -14,35 +14,21 @@ class SchemeOfWorkWebController extends AcademicsWebController
 {
     public function index()
     {
-        $schemes = $this->queryFor(SchemeOfWork::class)
-            ->with(['syllabus.subject', 'academicYear', 'academicTerm', 'teacher', 'classroom', 'attachments'])
-            ->withCount('lessonPlans')
-            ->orderBy('week_number')
-            ->paginate(20);
-
-        $syllabi = $this->queryFor(Syllabus::class)
-            ->with(['subject.teachers'])
-            ->orderBy('title')
-            ->get();
-
-        $academicYears = $this->queryFor(AcademicYear::class)
-            ->orderByDesc('start_date')
-            ->get();
-
-        $academicTerms = $this->queryFor(AcademicTerm::class)
-            ->orderBy('name')
-            ->get();
-
-        $classes = $this->queryFor(AcademicClass::class)
-            ->orderBy('name')
-            ->get();
-
-        $staff = $this->queryFor(Staff::class)
-            ->orderBy('first_name')
-            ->get();
-
-        return Inertia::render('Academics/SchemeOfWork', compact(
-            'schemes', 'syllabi', 'academicYears', 'academicTerms', 'classes', 'staff'
-        ));
+        // Detach web UI from backend queries: the frontend loads data via API.
+        return Inertia::render('Academics/SchemeOfWork', [
+            'schemes' => [
+                'data' => [],
+                'current_page' => 1,
+                'last_page' => 1,
+                'per_page' => 20,
+                'total' => 0,
+                'next_page_url' => null,
+            ],
+            'syllabi' => [],
+            'academicYears' => [],
+            'academicTerms' => [],
+            'classes' => [],
+            'staff' => [],
+        ]);
     }
 }

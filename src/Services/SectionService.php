@@ -9,7 +9,7 @@ class SectionService
 {
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = Section::query();
+        $query = Section::query()->withCount('classes');
 
         return $query->latest()->paginate($perPage);
     }
@@ -34,7 +34,9 @@ class SectionService
 
     public function findById(string $id): ?Section
     {
-        return Section::query()->find($id);
+        return Section::query()
+            ->withCount('classes')
+            ->find($id);
     }
 
     public function delete(string $id): bool

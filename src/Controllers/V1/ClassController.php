@@ -30,6 +30,7 @@ class ClassController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
         $filters = array_filter([
             'level' => $request->query('level'),
             ...$request->only(['id', 'name', 'section_id', 'classroom_id', 'class_teacher_id']),

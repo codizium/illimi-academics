@@ -106,18 +106,21 @@ class ResultWebController extends AcademicsWebController
             ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
             ->latest();
 
-        $results = $query->get()->map(fn ($r) => [
-            'id'               => $r->id,
-            'student'          => $r->student ? ['full_name' => $r->student->full_name] : null,
-            'academic_class'   => $r->academicClass ? ['name' => $r->academicClass->name] : null,
-            'academic_session' => $r->academicYear?->name,
-            'term'             => $r->academicTerm?->name,
-            'total_score'      => $r->total_score,
-            'grade'            => $r->grade,
-            'grade_point'      => $r->grade_point,
-            'status'           => $r->status instanceof \BackedEnum ? $r->status->value : $r->status,
-            'published_at'     => $r->published_at?->toISOString(),
-        ])->values();
+        $results = $query
+            ->paginate(50)
+            ->withQueryString()
+            ->through(fn ($r) => [
+                'id'               => $r->id,
+                'student'          => $r->student ? ['full_name' => $r->student->full_name] : null,
+                'academic_class'   => $r->academicClass ? ['name' => $r->academicClass->name] : null,
+                'academic_session' => $r->academicYear?->name,
+                'term'             => $r->academicTerm?->name,
+                'total_score'      => $r->total_score,
+                'grade'            => $r->grade,
+                'grade_point'      => $r->grade_point,
+                'status'           => $r->status instanceof \BackedEnum ? $r->status->value : $r->status,
+                'published_at'     => $r->published_at?->toISOString(),
+            ]);
 
         return Inertia::render('Academics/Results', compact('results', 'selectedAcademicYearId', 'selectedAcademicTermId'));
     }
@@ -126,104 +129,33 @@ class ResultWebController extends AcademicsWebController
     {
         $user = auth()->user();
         abort_unless($user?->hasRole('student'), 403);
-        $period = $this->selectedAcademicPeriod();
-        $selectedAcademicYearId = $period['selectedAcademicYearId'];
-        $selectedAcademicTermId = $period['selectedAcademicTermId'];
-
-        $organizationId = $this->organizationId() ?? $user?->organization_id;
-
-        $student = Student::query()
-            ->where('user_id', $user->id)
-            ->first();
-
-        if (! $student) {
-            return Inertia::render('Academics/ResultTokens', [
-                'tokens' => [],
-            ]);
-        }
-
-        $tokens = Token::query()
-            ->with(['academicClass.section', 'academicYear', 'academicTerm'])
-            ->when(
-                $organizationId,
-                fn ($q) => $q->where(fn ($scope) => $scope
-                    ->where('organization_id', $organizationId)
-                    ->orWhereNull('organization_id')
-                )
-            )
-            ->where('student_id', $student->id)
-            ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
-            ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
-            ->orderByDesc('assigned_at')
-            ->orderByDesc('created_at')
-            ->limit(100)
-            ->get()
-            ->map(fn (Token $token) => [
-                'id' => $token->id,
-                'code' => $token->code,
-                'is_active' => (bool) $token->is_active,
-                'assigned_at' => $token->assigned_at?->toISOString(),
-                'last_used_at' => $token->last_used_at?->toISOString(),
-                'academic_class' => $token->academicClass
-                    ? [
-                        'id' => $token->academicClass->id,
-                        'name' => trim(($token->academicClass->name ?? '').' '.($token->academicClass->section?->name ?? '')),
-                    ]
-                    : null,
-                'academic_year' => $token->academicYear ? ['id' => $token->academicYear->id, 'name' => $token->academicYear->name] : null,
-                'academic_term' => $token->academicTerm ? ['id' => $token->academicTerm->id, 'name' => $token->academicTerm->name] : null,
-            ])
-            ->values();
-
         return Inertia::render('Academics/ResultTokens', [
-            'tokens' => $tokens,
+            'tokens' => [],
         ]);
     }
 
     public function publish(Request $request)
     {
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
         $period = $this->selectedAcademicPeriod();
-        $academicYears = $period['academicYears'];
-        $academicTerms = $period['termsForYear'];
-        $selectedAcademicYearId = $period['selectedAcademicYearId'];
-        $selectedAcademicTermId = $period['selectedAcademicTermId'];
 
-        $classSummaries = $this->resultService->publicationScopes(
-            $this->organizationId(),
-            $selectedAcademicYearId,
-            $selectedAcademicTermId
-        );
-
-        return Inertia::render('Academics/ResultsPublish', compact(
-            'classes',
-            'academicYears',
-            'academicTerms',
-            'selectedAcademicYearId',
-            'selectedAcademicTermId',
-            'classSummaries'
-        ));
+        return Inertia::render('Academics/ResultsPublish', [
+            'classes' => [],
+            'academicYears' => [],
+            'academicTerms' => [],
+            'selectedAcademicYearId' => $period['selectedAcademicYearId'] ?? null,
+            'selectedAcademicTermId' => $period['selectedAcademicTermId'] ?? null,
+            'classSummaries' => [],
+        ]);
     }
 
     public function manage(Request $request)
     {
-        $request->validate([
-            'class_id' => ['required', 'uuid'],
-            'academic_year_id' => ['required', 'uuid'],
-            'academic_term_id' => ['required', 'uuid'],
-        ]);
-
-        $publicationData = $this->resultService->publicationPreview(
-            $request->query('class_id'),
-            $request->query('academic_year_id'),
-            $request->query('academic_term_id'),
-            $this->organizationId()
-        );
-
-        return Inertia::render('Academics/ResultsManage', $publicationData + [
-            'classId' => $request->query('class_id'),
-            'academicYearId' => $request->query('academic_year_id'),
-            'academicTermId' => $request->query('academic_term_id'),
+        return Inertia::render('Academics/ResultsManage', [
+            'class' => null,
+            'academic_year' => null,
+            'academic_term' => null,
+            'summary' => null,
+            'students' => [],
         ]);
     }
 

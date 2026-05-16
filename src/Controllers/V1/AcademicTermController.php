@@ -32,6 +32,7 @@ class AcademicTermController extends BaseController
     public function index(Request $request)
     {
         $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min($perPage, 100));
         $filters = array_filter([
             'academic_year_id' => $request->query('academic_year_id'),
             'status' => $request->query('status'),

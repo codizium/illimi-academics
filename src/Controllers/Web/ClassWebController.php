@@ -13,30 +13,12 @@ class ClassWebController extends AcademicsWebController
 {
     public function index(Request $request)
     {
-        $classes = $this->queryFor(AcademicClass::class)
-            ->with('classTeacher', 'section', 'classroom')
-            ->withCount('students')
-            ->where($request->only(['id', 'name', 'section_id', 'classroom_id', 'class_teacher_id']))
-            ->latest()
-            ->orderBy('level', 'asc')
-            ->get();
-        $teachers = $this->queryFor(Staff::class)
-            ->where('status', 'active')
-            ->orderBy('first_name')
-            ->orderBy('last_name')
-            ->get();
-        $sections = $this->queryFor(Section::class)
-            ->orderBy('name')
-            ->get();
-        $classrooms = $this->queryFor(Classroom::class)
-            ->orderBy('name')
-            ->get();
-
+        // Detach web UI from backend queries: the frontend loads data via API.
         return Inertia::render('Academics/Classes', [
-            'classes' => $classes,
-            'teachers' => $teachers,
-            'sections' => $sections,
-            'classrooms' => $classrooms,
+            'classes' => [],
+            'teachers' => [],
+            'sections' => [],
+            'classrooms' => [],
         ]);
     }
 }
