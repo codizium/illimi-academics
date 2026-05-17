@@ -18,6 +18,7 @@ use Illimi\Gradebook\Models\Report;
 use Illimi\Gradebook\Models\Token as GradebookToken;
 use Illimi\Gradebook\Services\TokenService;
 use Illimi\Gradebook\Models\Token;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ResultController extends BaseController
 {
@@ -86,6 +87,85 @@ class ResultController extends BaseController
         }
 
         return $this->response->success(new ResultResource($result), 'Result retrieved successfully');
+    }
+
+    public function reportsIndex(Request $request)
+    {
+        $user = auth()->user();
+        if (! $user?->hasRole('student')) {
+            return $this->response->error('Not allowed', 403);
+        }
+
+        $studentId = $this->resolveStudentIdForUser();
+        if (! $studentId) {
+            return $this->response->error('Student profile not found', 403);
+        }
+
+        $perPage = (int) $request->query('per_page', 15);
+        $perPage = max(1, min(50, $perPage));
+
+        $organizationId = optional(function_exists('organization') ? organization() : null)->id
+            ?? $user?->organization_id;
+
+        $academicYearId = $request->query('academic_year_id');
+        $academicTermId = $request->query('academic_term_id');
+
+        $reports = Report::query()
+            ->when(
+                $organizationId,
+                fn ($q) => $q->where(fn ($scope) => $scope
+                    ->where('organization_id', $organizationId)
+                    ->orWhereNull('organization_id')
+                )
+            )
+            ->where('student_id', $studentId)
+            ->when($academicYearId, fn ($q) => $q->where('academic_year_id', $academicYearId))
+            ->when($academicTermId, fn ($q) => $q->where('academic_term_id', $academicTermId))
+            ->with(['student', 'academicClass.section', 'academicYear', 'academicTerm'])
+            ->latest()
+            ->paginate($perPage);
+
+        $payload = $reports->getCollection()->map(function ($r) {
+            $totalScore = data_get($r->payload, 'summary.total_score')
+                ?? data_get($r->payload, 'summary.overall_total')
+                ?? data_get($r->payload, 'total_score');
+
+            $averageScore = data_get($r->payload, 'summary.average_score')
+                ?? data_get($r->payload, 'summary.average')
+                ?? data_get($r->payload, 'average_score');
+
+            if ($averageScore === null) {
+                $subjectCount = data_get($r->payload, 'summary.subject_count')
+                    ?? count((array) data_get($r->payload, 'assessments', []));
+                $subjectCount = (int) $subjectCount;
+                $numericTotal = is_numeric($totalScore) ? (float) $totalScore : null;
+
+                if ($numericTotal !== null && $subjectCount > 0) {
+                    $averageScore = round($numericTotal / $subjectCount, 2);
+                }
+            }
+
+            return [
+                'id' => $r->id,
+                'student' => $r->student ? ['full_name' => $r->student->full_name] : null,
+                'academic_class' => $r->academicClass
+                    ? ['name' => trim(($r->academicClass->name ?? '') . ' ' . ($r->academicClass->section?->name ?? ''))]
+                    : null,
+                'academic_session' => $r->academicYear?->name,
+                'term' => $r->academicTerm?->name,
+                'total_score' => $totalScore,
+                'average_score' => $averageScore,
+                'grade' => data_get($r->payload, 'summary.grade')
+                    ?? data_get($r->payload, 'grade'),
+                'grade_point' => data_get($r->payload, 'summary.grade_point'),
+                'status' => 'published',
+                'published_at' => $r->created_at?->toISOString(),
+            ];
+        })->values();
+
+        $reports->setCollection($payload);
+
+        return $this->response->success($reports, 'Reports retrieved successfully');
     }
 
     public function publicationPreview(Request $request)
@@ -340,10 +420,12 @@ class ResultController extends BaseController
             ->get(['id', 'name', 'code', 'description', 'min_score', 'max_score']);
 
         // Prefer the stored report payload (it is the canonical report card data).
-        // Fall back to generating a slip from published results when payload is missing.
+        // Fall back to generating a slip from published results when payload is missing,
+        // and enrich legacy payloads that predate ranking metadata.
         $reportCardPayload = is_array($report->payload) && ! empty($report->payload)
             ? $report->payload
             : null;
+        $fallbackSlip = null;
 
         if (! $reportCardPayload) {
             $resultSlip = $this->service->reportResultSlip($report, $organizationId)
@@ -354,6 +436,16 @@ class ResultController extends BaseController
             }
 
             $reportCardPayload = $this->normalizeSlipForReportCard($resultSlip);
+        } elseif ($this->reportCardPayloadNeedsRanking($reportCardPayload)) {
+            $fallbackSlip = $this->service->reportResultSlip($report, $organizationId)
+                ?? $this->service->publicResultSlip(null, $normalizedToken, $organizationId);
+
+            if ($fallbackSlip) {
+                $reportCardPayload = $this->mergeReportCardPayload(
+                    $reportCardPayload,
+                    $this->normalizeSlipForReportCard($fallbackSlip)
+                );
+            }
         }
 
         return $this->response->success([
@@ -496,6 +588,51 @@ class ResultController extends BaseController
             'assessments' => $mappedAssessments,
             'ratings' => $ratings,
         ]);
+    }
+
+    protected function reportCardPayloadNeedsRanking(array $payload): bool
+    {
+        $summary = is_array($payload['summary'] ?? null) ? $payload['summary'] : [];
+
+        $position = $summary['position']
+            ?? $summary['position_in_class']
+            ?? $summary['class_position']
+            ?? $summary['rank']
+            ?? null;
+
+        $classSize = $summary['out_of']
+            ?? $summary['class_size']
+            ?? $summary['pupil_count']
+            ?? $summary['total_students']
+            ?? null;
+
+        return $position === null || $position === '' || $classSize === null || $classSize === '';
+    }
+
+    protected function mergeReportCardPayload(array $payload, array $fallback): array
+    {
+        $payloadSummary = is_array($payload['summary'] ?? null) ? $payload['summary'] : [];
+        $fallbackSummary = is_array($fallback['summary'] ?? null) ? $fallback['summary'] : [];
+
+        $payload['summary'] = array_merge($fallbackSummary, $payloadSummary);
+
+        if (empty($payload['ratings']) && ! empty($fallback['ratings'])) {
+            $payload['ratings'] = $fallback['ratings'];
+        }
+
+        if (empty($payload['student_ratings']) && ! empty($fallback['student_ratings'])) {
+            $payload['student_ratings'] = $fallback['student_ratings'];
+        }
+
+        if (empty($payload['template']) && ! empty($fallback['template'])) {
+            $payload['template'] = $fallback['template'];
+        }
+
+        if (empty($payload['class']) && ! empty($fallback['class'])) {
+            $payload['class'] = $fallback['class'];
+        }
+
+        return $payload;
     }
 
     protected function resolveStudentIdForUser(): ?string

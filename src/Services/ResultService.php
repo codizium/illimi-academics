@@ -26,7 +26,7 @@ class ResultService
 {
     public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        $query = Result::query();
+        $query = Result::query()->with(['student', 'academicClass']);
 
         if (! empty($filters['student_id'])) {
             $query->where('student_id', $filters['student_id']);
@@ -53,7 +53,7 @@ class ResultService
 
     public function findById(string $id): ?Result
     {
-        return Result::find($id);
+        return Result::query()->with(['student', 'academicClass'])->find($id);
     }
 
     public function draft(array $data): Result

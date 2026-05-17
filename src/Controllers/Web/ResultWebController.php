@@ -28,101 +28,25 @@ class ResultWebController extends AcademicsWebController
     public function index()
     {
         $user = auth()->user();
-        $organizationId = $this->organizationId() ?? $user?->organization_id;
         $period = $this->selectedAcademicPeriod();
         $selectedAcademicYearId = $period['selectedAcademicYearId'];
         $selectedAcademicTermId = $period['selectedAcademicTermId'];
 
-        // Students see their Gradebook Report cards
-        if ($user?->hasRole('student')) {
-            $studentRecord = Student::query()
-                ->where('user_id', $user->id)
-                ->first();
+        $academicYearName = $selectedAcademicYearId
+            ? AcademicYear::query()->whereKey($selectedAcademicYearId)->value('name')
+            : null;
+        $academicTermName = $selectedAcademicTermId
+            ? AcademicTerm::query()->whereKey($selectedAcademicTermId)->value('name')
+            : null;
 
-            if (! $studentRecord) {
-                return Inertia::render('Academics/Results', ['results' => []]);
-            }
-
-            $reports = Report::query()
-                ->when(
-                    $organizationId,
-                    fn ($q) => $q->where(fn ($scope) => $scope
-                        ->where('organization_id', $organizationId)
-                        ->orWhereNull('organization_id')
-                    )
-                )
-                ->where('student_id', $studentRecord->id)
-                ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
-                ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
-                ->with(['student', 'academicClass.section', 'academicYear', 'academicTerm'])
-                ->latest()
-                ->get()
-                ->map(function ($r) {
-                    $totalScore = data_get($r->payload, 'summary.total_score')
-                        ?? data_get($r->payload, 'summary.overall_total')
-                        ?? data_get($r->payload, 'total_score');
-
-                    $averageScore = data_get($r->payload, 'summary.average_score')
-                        ?? data_get($r->payload, 'summary.average')
-                        ?? data_get($r->payload, 'average_score');
-
-                    if ($averageScore === null) {
-                        $subjectCount = data_get($r->payload, 'summary.subject_count')
-                            ?? count((array) data_get($r->payload, 'assessments', []));
-                        $subjectCount = (int) $subjectCount;
-                        $numericTotal = is_numeric($totalScore) ? (float) $totalScore : null;
-
-                        if ($numericTotal !== null && $subjectCount > 0) {
-                            $averageScore = round($numericTotal / $subjectCount, 2);
-                        }
-                    }
-
-                    return [
-                        'id'               => $r->id,
-                        'student'          => $r->student ? ['full_name' => $r->student->full_name] : null,
-                        'academic_class'   => $r->academicClass
-                            ? ['name' => trim(($r->academicClass->name ?? '') . ' ' . ($r->academicClass->section?->name ?? ''))]
-                            : null,
-                        'academic_session' => $r->academicYear?->name,
-                        'term'             => $r->academicTerm?->name,
-                        'total_score'      => $totalScore,
-                        'average_score'    => $averageScore,
-                        'grade'            => data_get($r->payload, 'summary.grade')
-                            ?? data_get($r->payload, 'grade'),
-                        'grade_point'      => data_get($r->payload, 'summary.grade_point'),
-                        'status'           => 'published',
-                        'published_at'     => $r->created_at?->toISOString(),
-                    ];
-                })
-                ->values();
-
-            return Inertia::render('Academics/Results', ['results' => $reports]);
-        }
-
-        // Admins / staff see academic Result records
-        $query = $this->queryFor(Result::class)
-            ->with(['student', 'academicClass', 'academicYear', 'academicTerm'])
-            ->when($selectedAcademicYearId, fn ($q) => $q->where('academic_year_id', $selectedAcademicYearId))
-            ->when($selectedAcademicTermId, fn ($q) => $q->where('academic_term_id', $selectedAcademicTermId))
-            ->latest();
-
-        $results = $query
-            ->paginate(50)
-            ->withQueryString()
-            ->through(fn ($r) => [
-                'id'               => $r->id,
-                'student'          => $r->student ? ['full_name' => $r->student->full_name] : null,
-                'academic_class'   => $r->academicClass ? ['name' => $r->academicClass->name] : null,
-                'academic_session' => $r->academicYear?->name,
-                'term'             => $r->academicTerm?->name,
-                'total_score'      => $r->total_score,
-                'grade'            => $r->grade,
-                'grade_point'      => $r->grade_point,
-                'status'           => $r->status instanceof \BackedEnum ? $r->status->value : $r->status,
-                'published_at'     => $r->published_at?->toISOString(),
-            ]);
-
-        return Inertia::render('Academics/Results', compact('results', 'selectedAcademicYearId', 'selectedAcademicTermId'));
+        return Inertia::render('Academics/Results', [
+            'results' => [],
+            'apiBase' => '/api/v1/academics',
+            'selectedAcademicYearId' => $selectedAcademicYearId,
+            'selectedAcademicTermId' => $selectedAcademicTermId,
+            'selectedAcademicYearName' => $academicYearName,
+            'selectedAcademicTermName' => $academicTermName,
+        ]);
     }
 
     public function tokens()

@@ -20,6 +20,12 @@ class ResultResource extends JsonResource
                 ];
             }),
             'class_id' => $this->class_id,
+            'academic_class' => $this->whenLoaded('academicClass', function () {
+                return [
+                    'id' => $this->academicClass->id,
+                    'name' => $this->academicClass->name,
+                ];
+            }),
             'academic_session' => $this->academic_session,
             'term' => $this->term,
             'total_score' => $this->total_score !== null ? (float) $this->total_score : null,
