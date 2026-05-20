@@ -75,7 +75,13 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum'])->group(fu
 
     // Student/Teacher/Admin readable endpoints (controller still enforces student scoping).
     Route::middleware('core.role:admin|super-admin|principal|teacher|student|parent')->group(function () {
-        Route::apiResource('results', ResultController::class)->only(['index', 'show'])->names('v1.academics.results');
+        Route::apiResource('results', ResultController::class)
+            ->only(['index', 'show'])
+            ->whereUuid('result')
+            ->names('v1.academics.results');
+        Route::get('reports', [ResultController::class, 'reportsIndex'])
+            ->middleware('throttle:30,1')
+            ->name('v1.academics.reports.index');
         Route::get('results/slip', [ResultController::class, 'slip'])
             ->middleware('throttle:30,1')
             ->name('v1.academics.results.slip');
