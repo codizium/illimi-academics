@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Exceptions\GradeWeightingException;
 use Illimi\Academics\Requests\StoreGradebookEntryRequest;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 
 class GradebookController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected GradebookService $service,
         protected CoreJsonResponse $response
@@ -41,7 +44,7 @@ class GradebookController extends BaseController
 
         $entries = $this->service->list($filters, $perPage);
 
-        return $this->response->success(GradebookEntryResource::collection($entries), 'Gradebook entries retrieved successfully');
+        return $this->respondWithSecurity(GradebookEntryResource::collection($entries), 'Gradebook entries retrieved successfully');
     }
 
     /**
@@ -58,12 +61,12 @@ class GradebookController extends BaseController
         try {
             $entry = $this->service->store($request->validated());
         } catch (GradeWeightingException $exception) {
-            return $this->response->error($exception->getMessage(), 422);
+            return $this->respondErrorWithSecurity($exception->getMessage(), 422);
         }
 
         event(new AcademicEntityChanged('gradebook_entry', 'saved', $this->gradebookPayload($entry)));
 
-        return $this->response->success(new GradebookEntryResource($entry), 'Gradebook entry saved successfully', 201);
+        return $this->respondWithSecurity(new GradebookEntryResource($entry), 'Gradebook entry saved successfully', 201);
     }
 
     public function show(string $id)
@@ -71,10 +74,10 @@ class GradebookController extends BaseController
         $entry = $this->service->findById($id);
 
         if (! $entry) {
-            return $this->response->error('Gradebook entry not found', 404);
+            return $this->respondErrorWithSecurity('Gradebook entry not found', 404);
         }
 
-        return $this->response->success(new GradebookEntryResource($entry), 'Gradebook entry retrieved successfully');
+        return $this->respondWithSecurity(new GradebookEntryResource($entry), 'Gradebook entry retrieved successfully');
     }
 
     public function update(UpdateGradebookEntryRequest $request, string $id)
@@ -82,16 +85,16 @@ class GradebookController extends BaseController
         try {
             $entry = $this->service->update($id, $request->validated());
         } catch (GradeWeightingException $exception) {
-            return $this->response->error($exception->getMessage(), 422);
+            return $this->respondErrorWithSecurity($exception->getMessage(), 422);
         }
 
         if (! $entry) {
-            return $this->response->error('Gradebook entry not found', 404);
+            return $this->respondErrorWithSecurity('Gradebook entry not found', 404);
         }
 
         event(new AcademicEntityChanged('gradebook_entry', 'updated', $this->gradebookPayload($entry)));
 
-        return $this->response->success(new GradebookEntryResource($entry), 'Gradebook entry updated successfully');
+        return $this->respondWithSecurity(new GradebookEntryResource($entry), 'Gradebook entry updated successfully');
     }
 
     public function destroy(string $id)
@@ -100,14 +103,14 @@ class GradebookController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Gradebook entry not found', 404);
+            return $this->respondErrorWithSecurity('Gradebook entry not found', 404);
         }
 
         if ($entry) {
             event(new AcademicEntityChanged('gradebook_entry', 'deleted', $this->gradebookPayload($entry)));
         }
 
-        return $this->response->success([], 'Gradebook entry deleted successfully');
+        return $this->respondWithSecurity([], 'Gradebook entry deleted successfully');
     }
 
     protected function gradebookPayload(object $entry): array

@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Requests\StoreGradeScaleRequest;
 use Illimi\Academics\Requests\UpdateGradeScaleRequest;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 
 class GradeScaleController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected GradeScaleService $service,
         protected CoreJsonResponse $response
@@ -33,7 +36,7 @@ class GradeScaleController extends BaseController
         $perPage = max(1, min($perPage, 100));
         $scales = $this->service->list($perPage);
 
-        return $this->response->success(GradeScaleResource::collection($scales), 'Grade scales retrieved successfully');
+        return $this->respondWithSecurity(GradeScaleResource::collection($scales), 'Grade scales retrieved successfully');
     }
 
     /**
@@ -51,7 +54,7 @@ class GradeScaleController extends BaseController
 
         event(AcademicEntityChanged::fromModel('grade_scale', 'created', $scale));
 
-        return $this->response->success(new GradeScaleResource($scale), 'Grade scale created successfully', 201);
+        return $this->respondWithSecurity(new GradeScaleResource($scale), 'Grade scale created successfully', 201);
     }
 
     /**
@@ -68,10 +71,10 @@ class GradeScaleController extends BaseController
         $scale = $this->service->findById($id);
 
         if (! $scale) {
-            return $this->response->error('Grade scale not found', 404);
+            return $this->respondErrorWithSecurity('Grade scale not found', 404);
         }
 
-        return $this->response->success(new GradeScaleResource($scale), 'Grade scale retrieved successfully');
+        return $this->respondWithSecurity(new GradeScaleResource($scale), 'Grade scale retrieved successfully');
     }
 
     /**
@@ -89,14 +92,14 @@ class GradeScaleController extends BaseController
         $scale = $this->service->update($id, $request->validated());
 
         if (! $scale) {
-            return $this->response->error('Grade scale not found', 404);
+            return $this->respondErrorWithSecurity('Grade scale not found', 404);
         }
 
         event(AcademicEntityChanged::fromModel('grade_scale', 'updated', $scale, [
             'is_default' => $existing?->is_default,
         ]));
 
-        return $this->response->success(new GradeScaleResource($scale), 'Grade scale updated successfully');
+        return $this->respondWithSecurity(new GradeScaleResource($scale), 'Grade scale updated successfully');
     }
 
     public function destroy(string $id)
@@ -105,13 +108,13 @@ class GradeScaleController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Grade scale not found', 404);
+            return $this->respondErrorWithSecurity('Grade scale not found', 404);
         }
 
         if ($scale) {
             event(AcademicEntityChanged::fromModel('grade_scale', 'deleted', $scale));
         }
 
-        return $this->response->success([], 'Grade scale deleted successfully');
+        return $this->respondWithSecurity([], 'Grade scale deleted successfully');
     }
 }

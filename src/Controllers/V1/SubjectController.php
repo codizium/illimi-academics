@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\Subject;
 use Illimi\Academics\Requests\StoreSubjectRequest;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 
 class SubjectController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected SubjectService $service,
         protected CoreJsonResponse $response
@@ -34,7 +37,7 @@ class SubjectController extends BaseController
         $perPage = (int) $request->query('per_page', 15);
         $subjects = $this->service->list([], $perPage);
 
-        return $this->response->success(SubjectResource::collection($subjects), 'Subjects retrieved successfully');
+        return $this->respondWithSecurity(SubjectResource::collection($subjects), 'Subjects retrieved successfully');
     }
 
     /**
@@ -53,7 +56,7 @@ class SubjectController extends BaseController
 
         event(new AcademicEntityChanged('subject', 'created', $this->subjectPayload($subject)));
 
-        return $this->response->success(new SubjectResource($subject), 'Subject created successfully', 201);
+        return $this->respondWithSecurity(new SubjectResource($subject), 'Subject created successfully', 201);
     }
 
     public function show(string $id)
@@ -61,10 +64,10 @@ class SubjectController extends BaseController
         $subject = $this->service->findById($id);
 
         if (! $subject) {
-            return $this->response->error('Subject not found', 404);
+            return $this->respondErrorWithSecurity('Subject not found', 404);
         }
 
-        return $this->response->success(new SubjectResource($subject), 'Subject retrieved successfully');
+        return $this->respondWithSecurity(new SubjectResource($subject), 'Subject retrieved successfully');
     }
 
     public function update(UpdateSubjectRequest $request, string $id)
@@ -76,12 +79,12 @@ class SubjectController extends BaseController
         $subject = $this->service->update($id, $request->validated());
 
         if (! $subject) {
-            return $this->response->error('Subject not found', 404);
+            return $this->respondErrorWithSecurity('Subject not found', 404);
         }
 
         event(new AcademicEntityChanged('subject', 'updated', $this->subjectPayload($subject)));
 
-        return $this->response->success(new SubjectResource($subject), 'Subject updated successfully');
+        return $this->respondWithSecurity(new SubjectResource($subject), 'Subject updated successfully');
     }
 
     public function destroy(string $id)
@@ -93,14 +96,14 @@ class SubjectController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Subject not found', 404);
+            return $this->respondErrorWithSecurity('Subject not found', 404);
         }
 
         if ($subject) {
             event(new AcademicEntityChanged('subject', 'deleted', $this->subjectPayload($subject)));
         }
 
-        return $this->response->success([], 'Subject deleted successfully');
+        return $this->respondWithSecurity([], 'Subject deleted successfully');
     }
 
     protected function subjectPayload(object $subject): array

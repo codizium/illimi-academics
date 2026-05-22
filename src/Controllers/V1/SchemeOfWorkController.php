@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Models\Syllabus;
 use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Requests\StoreSchemeOfWorkRequest;
@@ -15,6 +16,8 @@ use Illuminate\Http\Request;
 
 class SchemeOfWorkController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected SchemeOfWorkService $service,
         protected CoreJsonResponse $response
@@ -28,7 +31,7 @@ class SchemeOfWorkController extends BaseController
 
         $schemes = $this->service->list($filters, $perPage);
 
-        return $this->response->success(SchemeOfWorkResource::collection($schemes), 'Schemes of Work retrieved successfully');
+        return $this->respondWithSecurity(SchemeOfWorkResource::collection($schemes), 'Schemes of Work retrieved successfully');
     }
 
     public function store(StoreSchemeOfWorkRequest $request)
@@ -50,7 +53,7 @@ class SchemeOfWorkController extends BaseController
 
         $scheme = $this->service->create($data);
 
-        return $this->response->success(new SchemeOfWorkResource($scheme), 'Scheme of Work created successfully', 201);
+        return $this->respondWithSecurity(new SchemeOfWorkResource($scheme), 'Scheme of Work created successfully', 201);
     }
 
     public function show(string $id)
@@ -58,10 +61,10 @@ class SchemeOfWorkController extends BaseController
         $scheme = $this->service->findById($id);
 
         if (! $scheme) {
-            return $this->response->error('Scheme of Work not found', 404);
+            return $this->respondErrorWithSecurity('Scheme of Work not found', 404);
         }
 
-        return $this->response->success(new SchemeOfWorkResource($scheme), 'Scheme of Work retrieved successfully');
+        return $this->respondWithSecurity(new SchemeOfWorkResource($scheme), 'Scheme of Work retrieved successfully');
     }
 
     public function update(UpdateSchemeOfWorkRequest $request, string $id)
@@ -73,10 +76,10 @@ class SchemeOfWorkController extends BaseController
         $scheme = $this->service->update($id, $request->validated());
 
         if (! $scheme) {
-            return $this->response->error('Scheme of Work not found', 404);
+            return $this->respondErrorWithSecurity('Scheme of Work not found', 404);
         }
 
-        return $this->response->success(new SchemeOfWorkResource($scheme), 'Scheme of Work updated successfully');
+        return $this->respondWithSecurity(new SchemeOfWorkResource($scheme), 'Scheme of Work updated successfully');
     }
 
     public function destroy(string $id)
@@ -88,9 +91,9 @@ class SchemeOfWorkController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Scheme of Work not found', 404);
+            return $this->respondErrorWithSecurity('Scheme of Work not found', 404);
         }
 
-        return $this->response->success([], 'Scheme of Work deleted successfully');
+        return $this->respondWithSecurity([], 'Scheme of Work deleted successfully');
     }
 }

@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\AcademicTerm;
 use Illimi\Academics\Requests\StoreAcademicTermRequest;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Session;
 
 class AcademicTermController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected AcademicTermService $service,
         protected CoreJsonResponse $response
@@ -40,7 +43,7 @@ class AcademicTermController extends BaseController
 
         $terms = $this->service->list($filters, $perPage);
 
-        return $this->response->success(AcademicTermResource::collection($terms), 'Academic terms retrieved successfully');
+        return $this->respondWithSecurity(AcademicTermResource::collection($terms), 'Academic terms retrieved successfully');
     }
 
     /**
@@ -59,7 +62,7 @@ class AcademicTermController extends BaseController
 
         event(AcademicEntityChanged::fromModel('academic_term', 'created', $term));
 
-        return $this->response->success(new AcademicTermResource($term), 'Academic term created successfully', 201);
+        return $this->respondWithSecurity(new AcademicTermResource($term), 'Academic term created successfully', 201);
     }
 
     /**
@@ -76,10 +79,10 @@ class AcademicTermController extends BaseController
         $term = $this->service->findById($id);
 
         if (! $term) {
-            return $this->response->error('Academic term not found', 404);
+            return $this->respondErrorWithSecurity('Academic term not found', 404);
         }
 
-        return $this->response->success(new AcademicTermResource($term), 'Academic term retrieved successfully');
+        return $this->respondWithSecurity(new AcademicTermResource($term), 'Academic term retrieved successfully');
     }
 
     /**
@@ -97,7 +100,7 @@ class AcademicTermController extends BaseController
         $term = $this->service->update($id, $request->validated());
 
         if (! $term) {
-            return $this->response->error('Academic term not found', 404);
+            return $this->respondErrorWithSecurity('Academic term not found', 404);
         }
 
         $term = $this->service->findById($term->id) ?? $term;
@@ -109,7 +112,7 @@ class AcademicTermController extends BaseController
             'end_date' => $existing?->end_date?->toIso8601String(),
         ]));
 
-        return $this->response->success(new AcademicTermResource($term), 'Academic term updated successfully');
+        return $this->respondWithSecurity(new AcademicTermResource($term), 'Academic term updated successfully');
     }
 
     public function destroy(string $id)
@@ -118,14 +121,14 @@ class AcademicTermController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Academic term not found', 404);
+            return $this->respondErrorWithSecurity('Academic term not found', 404);
         }
 
         if ($term) {
             event(AcademicEntityChanged::fromModel('academic_term', 'deleted', $term));
         }
 
-        return $this->response->success([], 'Academic term deleted successfully');
+        return $this->respondWithSecurity([], 'Academic term deleted successfully');
     }
 
     public function changeAcademicTerm(Request $request)
@@ -135,6 +138,6 @@ class AcademicTermController extends BaseController
         app()->instance(AcademicTerm::class, $academicTerm);
         Session::put('academic_term', $academicTerm);
 
-        return $this->response->success(new AcademicTermResource($academicTerm), 'Term change successfully');
+        return $this->respondWithSecurity(new AcademicTermResource($academicTerm), 'Term change successfully');
     }
 }

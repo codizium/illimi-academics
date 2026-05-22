@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\Syllabus;
 use Illimi\Academics\Requests\StoreSyllabusRequest;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 
 class SyllabusController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected SyllabusService $service,
         protected CoreJsonResponse $response
@@ -39,7 +42,7 @@ class SyllabusController extends BaseController
 
         $syllabi = $this->service->list($filters, $perPage);
 
-        return $this->response->success(SyllabusResource::collection($syllabi), 'Syllabi retrieved successfully');
+        return $this->respondWithSecurity(SyllabusResource::collection($syllabi), 'Syllabi retrieved successfully');
     }
 
     /**
@@ -59,7 +62,7 @@ class SyllabusController extends BaseController
 
         event(AcademicEntityChanged::fromModel('syllabus', 'created', $syllabus));
 
-        return $this->response->success(new SyllabusResource($syllabus), 'Syllabus created successfully', 201);
+        return $this->respondWithSecurity(new SyllabusResource($syllabus), 'Syllabus created successfully', 201);
     }
 
     public function show(string $id)
@@ -67,10 +70,10 @@ class SyllabusController extends BaseController
         $syllabus = $this->service->findById($id);
 
         if (! $syllabus) {
-            return $this->response->error('Syllabus not found', 404);
+            return $this->respondErrorWithSecurity('Syllabus not found', 404);
         }
 
-        return $this->response->success(new SyllabusResource($syllabus), 'Syllabus retrieved successfully');
+        return $this->respondWithSecurity(new SyllabusResource($syllabus), 'Syllabus retrieved successfully');
     }
 
     public function update(UpdateSyllabusRequest $request, string $id)
@@ -82,14 +85,14 @@ class SyllabusController extends BaseController
         $syllabus = $this->service->update($id, $request->validated());
 
         if (! $syllabus) {
-            return $this->response->error('Syllabus not found', 404);
+            return $this->respondErrorWithSecurity('Syllabus not found', 404);
         }
 
         $syllabus = $this->service->findById($syllabus->id) ?? $syllabus;
 
         event(AcademicEntityChanged::fromModel('syllabus', 'updated', $syllabus));
 
-        return $this->response->success(new SyllabusResource($syllabus), 'Syllabus updated successfully');
+        return $this->respondWithSecurity(new SyllabusResource($syllabus), 'Syllabus updated successfully');
     }
 
     public function destroy(string $id)
@@ -101,13 +104,13 @@ class SyllabusController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Syllabus not found', 404);
+            return $this->respondErrorWithSecurity('Syllabus not found', 404);
         }
 
         if ($syllabus) {
             event(AcademicEntityChanged::fromModel('syllabus', 'deleted', $syllabus));
         }
 
-        return $this->response->success([], 'Syllabus deleted successfully');
+        return $this->respondWithSecurity([], 'Syllabus deleted successfully');
     }
 }

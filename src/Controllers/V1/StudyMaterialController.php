@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Resources\SchemeOfWorkResource;
 use Illimi\Academics\Services\StudyMaterialService;
 use Illuminate\Http\Request;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class StudyMaterialController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected StudyMaterialService $service,
         protected CoreJsonResponse $response
@@ -35,7 +38,7 @@ class StudyMaterialController extends BaseController
 
         $schemes = $this->service->forStudentClass($classId, $user, $data);
 
-        return $this->response->success([
+        return $this->respondWithSecurity([
             'class_id' => $classId,
             'schemes' => SchemeOfWorkResource::collection($schemes),
         ], 'Study materials retrieved successfully.');

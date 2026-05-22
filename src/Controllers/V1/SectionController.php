@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Resources\SectionResource;
 use Illimi\Academics\Services\SectionService;
@@ -11,6 +12,8 @@ use Illuminate\Http\Request;
 
 class SectionController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected SectionService $service,
         protected CoreJsonResponse $response
@@ -32,7 +35,7 @@ class SectionController extends BaseController
 
         $sections = $this->service->list([], $perPage);
 
-        return $this->response->success(SectionResource::collection($sections), 'Sections retrieved successfully');
+        return $this->respondWithSecurity(SectionResource::collection($sections), 'Sections retrieved successfully');
     }
 
     /**
@@ -56,7 +59,7 @@ class SectionController extends BaseController
 
         event(AcademicEntityChanged::fromModel('section', 'created', $section));
 
-        return $this->response->success(new SectionResource($section), 'Section created successfully', 201);
+        return $this->respondWithSecurity(new SectionResource($section), 'Section created successfully', 201);
     }
 
     public function show(string $id)
@@ -64,10 +67,10 @@ class SectionController extends BaseController
         $section = $this->service->findById($id);
 
         if (! $section) {
-            return $this->response->error('Section not found', 404);
+            return $this->respondErrorWithSecurity('Section not found', 404);
         }
 
-        return $this->response->success(new SectionResource($section), 'Section retrieved successfully');
+        return $this->respondWithSecurity(new SectionResource($section), 'Section retrieved successfully');
     }
 
     public function update(Request $request, string $id)
@@ -80,12 +83,12 @@ class SectionController extends BaseController
         $section = $this->service->update($id, $validated);
 
         if (! $section) {
-            return $this->response->error('Section not found', 404);
+            return $this->respondErrorWithSecurity('Section not found', 404);
         }
 
         event(AcademicEntityChanged::fromModel('section', 'updated', $section));
 
-        return $this->response->success(new SectionResource($section), 'Section updated successfully');
+        return $this->respondWithSecurity(new SectionResource($section), 'Section updated successfully');
     }
 
     public function destroy(string $id)
@@ -94,13 +97,13 @@ class SectionController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Section not found', 404);
+            return $this->respondErrorWithSecurity('Section not found', 404);
         }
 
         if ($section) {
             event(AcademicEntityChanged::fromModel('section', 'deleted', $section));
         }
 
-        return $this->response->success([], 'Section deleted successfully');
+        return $this->respondWithSecurity([], 'Section deleted successfully');
     }
 }

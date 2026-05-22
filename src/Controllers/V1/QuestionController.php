@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\Question;
 use Illimi\Academics\Requests\StoreQuestionRequest;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 
 class QuestionController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected QuestionBankService $service,
         protected CoreJsonResponse $response
@@ -41,7 +44,7 @@ class QuestionController extends BaseController
 
         $questions = $this->service->listQuestions($filters, $perPage);
 
-        return $this->response->success(QuestionResource::collection($questions), 'Questions retrieved successfully');
+        return $this->respondWithSecurity(QuestionResource::collection($questions), 'Questions retrieved successfully');
     }
 
     /**
@@ -61,7 +64,7 @@ class QuestionController extends BaseController
 
         event(new AcademicEntityChanged('question', 'created', $this->questionPayload($question)));
 
-        return $this->response->success(new QuestionResource($question), 'Question created successfully', 201);
+        return $this->respondWithSecurity(new QuestionResource($question), 'Question created successfully', 201);
     }
 
     public function show(string $id)
@@ -69,10 +72,10 @@ class QuestionController extends BaseController
         $question = $this->service->findQuestionById($id);
 
         if (! $question) {
-            return $this->response->error('Question not found', 404);
+            return $this->respondErrorWithSecurity('Question not found', 404);
         }
 
-        return $this->response->success(new QuestionResource($question), 'Question retrieved successfully');
+        return $this->respondWithSecurity(new QuestionResource($question), 'Question retrieved successfully');
     }
 
     public function update(UpdateQuestionRequest $request, string $id)
@@ -84,12 +87,12 @@ class QuestionController extends BaseController
         $question = $this->service->updateQuestion($id, $request->validated());
 
         if (! $question) {
-            return $this->response->error('Question not found', 404);
+            return $this->respondErrorWithSecurity('Question not found', 404);
         }
 
         event(new AcademicEntityChanged('question', 'updated', $this->questionPayload($question)));
 
-        return $this->response->success(new QuestionResource($question), 'Question updated successfully');
+        return $this->respondWithSecurity(new QuestionResource($question), 'Question updated successfully');
     }
 
     public function destroy(string $id)
@@ -101,14 +104,14 @@ class QuestionController extends BaseController
         $deleted = $this->service->deleteQuestion($id);
 
         if (! $deleted) {
-            return $this->response->error('Question not found', 404);
+            return $this->respondErrorWithSecurity('Question not found', 404);
         }
 
         if ($question) {
             event(new AcademicEntityChanged('question', 'deleted', $this->questionPayload($question)));
         }
 
-        return $this->response->success([], 'Question deleted successfully');
+        return $this->respondWithSecurity([], 'Question deleted successfully');
     }
 
     protected function questionPayload(object $question): array

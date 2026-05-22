@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\QuestionBank;
 use Illimi\Academics\Requests\StoreQuestionBankRequest;
@@ -14,6 +15,8 @@ use Illuminate\Http\Request;
 
 class QuestionBankController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected QuestionBankService $service,
         protected CoreJsonResponse $response
@@ -34,7 +37,7 @@ class QuestionBankController extends BaseController
         $perPage = (int) $request->query('per_page', 15);
         $banks = $this->service->listQuestionBanks($perPage);
 
-        return $this->response->success(QuestionBankResource::collection($banks), 'Question banks retrieved successfully');
+        return $this->respondWithSecurity(QuestionBankResource::collection($banks), 'Question banks retrieved successfully');
     }
 
     /**
@@ -54,7 +57,7 @@ class QuestionBankController extends BaseController
 
         event(new AcademicEntityChanged('question_bank', 'created', $this->questionBankPayload($questionBank)));
 
-        return $this->response->success(new QuestionBankResource($questionBank), 'Question bank created successfully', 201);
+        return $this->respondWithSecurity(new QuestionBankResource($questionBank), 'Question bank created successfully', 201);
     }
 
     public function show(string $id)
@@ -62,10 +65,10 @@ class QuestionBankController extends BaseController
         $questionBank = $this->service->findQuestionBankById($id);
 
         if (! $questionBank) {
-            return $this->response->error('Question bank not found', 404);
+            return $this->respondErrorWithSecurity('Question bank not found', 404);
         }
 
-        return $this->response->success(new QuestionBankResource($questionBank), 'Question bank retrieved successfully');
+        return $this->respondWithSecurity(new QuestionBankResource($questionBank), 'Question bank retrieved successfully');
     }
 
     public function update(UpdateQuestionBankRequest $request, string $id)
@@ -77,12 +80,12 @@ class QuestionBankController extends BaseController
         $questionBank = $this->service->updateQuestionBank($id, $request->validated());
 
         if (! $questionBank) {
-            return $this->response->error('Question bank not found', 404);
+            return $this->respondErrorWithSecurity('Question bank not found', 404);
         }
 
         event(new AcademicEntityChanged('question_bank', 'updated', $this->questionBankPayload($questionBank)));
 
-        return $this->response->success(new QuestionBankResource($questionBank), 'Question bank updated successfully');
+        return $this->respondWithSecurity(new QuestionBankResource($questionBank), 'Question bank updated successfully');
     }
 
     public function destroy(string $id)
@@ -94,14 +97,14 @@ class QuestionBankController extends BaseController
         $deleted = $this->service->deleteQuestionBank($id);
 
         if (! $deleted) {
-            return $this->response->error('Question bank not found', 404);
+            return $this->respondErrorWithSecurity('Question bank not found', 404);
         }
 
         if ($questionBank) {
             event(new AcademicEntityChanged('question_bank', 'deleted', $this->questionBankPayload($questionBank)));
         }
 
-        return $this->response->success([], 'Question bank deleted successfully');
+        return $this->respondWithSecurity([], 'Question bank deleted successfully');
     }
 
     protected function questionBankPayload(object $questionBank): array

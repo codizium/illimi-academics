@@ -21,6 +21,7 @@ use Illimi\Academics\Controllers\V1\StudyMaterialController;
 use Illimi\Academics\Controllers\V1\SubjectController;
 use Illimi\Academics\Controllers\V1\SyllabusController;
 use Illimi\Academics\Controllers\V1\TranscriptController;
+use Illimi\Academics\Controllers\V1\ResultSlipSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum'])->group(function () {
@@ -67,10 +68,19 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum'])->group(fu
         Route::post('results/publish', [ResultController::class, 'publish'])->name('v1.academics.results.publish');
         Route::post('results/unpublish', [ResultController::class, 'unpublish'])->name('v1.academics.results.unpublish');
 
+        Route::get('settings/result-slip', [ResultSlipSettingsController::class, 'show'])->name('v1.academics.settings.result_slip.show');
+        Route::post('settings/result-slip', [ResultSlipSettingsController::class, 'update'])->name('v1.academics.settings.result_slip.update');
+        Route::post('settings/result-slip/preview-comment', [ResultSlipSettingsController::class, 'previewComment'])->name('v1.academics.settings.result_slip.preview_comment');
+        Route::post('settings/result-slip/principal-signature', [ResultSlipSettingsController::class, 'uploadPrincipalSignature'])->name('v1.academics.settings.result_slip.principal_signature');
+
         Route::post('transcripts/{studentId}/generate', [TranscriptController::class, 'generate'])->name('v1.academics.transcripts.generate');
         Route::post('promotion/bulk', [PromotionController::class, 'bulk'])->name('v1.academics.promotion.bulk');
         Route::get('exams/{id}/item-analysis', [ExamController::class, 'itemAnalysis'])->name('v1.academics.exams.item_analysis');
         Route::get('exams/{id}/results', [ExamController::class, 'results'])->name('v1.academics.exams.results');
+    });
+
+    Route::middleware('core.role:admin|super-admin|principal|teacher')->group(function () {
+        Route::post('settings/result-slip/classes/{class}/teacher-signature', [ResultSlipSettingsController::class, 'uploadClassTeacherSignature'])->name('v1.academics.settings.result_slip.class_teacher_signature');
     });
 
     // Student/Teacher/Admin readable endpoints (controller still enforces student scoping).

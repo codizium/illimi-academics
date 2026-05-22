@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Resources\ClassroomResource;
 use Illimi\Academics\Services\ClassroomService;
@@ -11,6 +12,8 @@ use Illuminate\Http\Request;
 
 class ClassroomController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected ClassroomService $service,
         protected CoreJsonResponse $response
@@ -32,7 +35,7 @@ class ClassroomController extends BaseController
 
         $classrooms = $this->service->list([], $perPage);
 
-        return $this->response->success(ClassroomResource::collection($classrooms), 'Classrooms retrieved successfully');
+        return $this->respondWithSecurity(ClassroomResource::collection($classrooms), 'Classrooms retrieved successfully');
     }
 
     /**
@@ -59,7 +62,7 @@ class ClassroomController extends BaseController
 
         event(AcademicEntityChanged::fromModel('classroom', 'created', $classroom));
 
-        return $this->response->success(new ClassroomResource($classroom), 'Classroom created successfully', 201);
+        return $this->respondWithSecurity(new ClassroomResource($classroom), 'Classroom created successfully', 201);
     }
 
     public function show(string $id)
@@ -67,10 +70,10 @@ class ClassroomController extends BaseController
         $classroom = $this->service->findById($id);
 
         if (! $classroom) {
-            return $this->response->error('Classroom not found', 404);
+            return $this->respondErrorWithSecurity('Classroom not found', 404);
         }
 
-        return $this->response->success(new ClassroomResource($classroom), 'Classroom retrieved successfully');
+        return $this->respondWithSecurity(new ClassroomResource($classroom), 'Classroom retrieved successfully');
     }
 
     public function update(Request $request, string $id)
@@ -86,12 +89,12 @@ class ClassroomController extends BaseController
         $classroom = $this->service->update($id, $validated);
 
         if (! $classroom) {
-            return $this->response->error('Classroom not found', 404);
+            return $this->respondErrorWithSecurity('Classroom not found', 404);
         }
 
         event(AcademicEntityChanged::fromModel('classroom', 'updated', $classroom));
 
-        return $this->response->success(new ClassroomResource($classroom), 'Classroom updated successfully');
+        return $this->respondWithSecurity(new ClassroomResource($classroom), 'Classroom updated successfully');
     }
 
     public function destroy(string $id)
@@ -100,13 +103,13 @@ class ClassroomController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Classroom not found', 404);
+            return $this->respondErrorWithSecurity('Classroom not found', 404);
         }
 
         if ($classroom) {
             event(AcademicEntityChanged::fromModel('classroom', 'deleted', $classroom));
         }
 
-        return $this->response->success([], 'Classroom deleted successfully');
+        return $this->respondWithSecurity([], 'Classroom deleted successfully');
     }
 }

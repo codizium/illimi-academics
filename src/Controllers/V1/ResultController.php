@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Exceptions\ResultAlreadyPublishedException;
 use Illimi\Academics\Exceptions\ResultPublicationBlockedException;
 use Illimi\Academics\Models\Result;
@@ -22,6 +23,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ResultController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected ResultService $service,
         protected CoreJsonResponse $response
@@ -53,12 +56,12 @@ class ResultController extends BaseController
         ], fn ($value) => $value !== null && $value !== '');
 
         if ($user?->hasRole('student') && ! $studentIdFromUser) {
-            return $this->response->error('Student profile not found', 403);
+            return $this->respondErrorWithSecurity('Student profile not found', 403);
         }
 
         $results = $this->service->list($filters, $perPage);
 
-        return $this->response->success(new ResultCollection($results), 'Results retrieved successfully');
+        return $this->respondWithSecurity(new ResultCollection($results), 'Results retrieved successfully');
     }
 
     /**
@@ -75,30 +78,30 @@ class ResultController extends BaseController
         $result = $this->service->findById($id);
 
         if (! $result) {
-            return $this->response->error('Result not found', 404);
+            return $this->respondErrorWithSecurity('Result not found', 404);
         }
 
         $user = auth()->user();
         if ($user?->hasRole('student')) {
             $studentId = $this->resolveStudentIdForUser();
             if (! $studentId || (string) $result->student_id !== (string) $studentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
-        return $this->response->success(new ResultResource($result), 'Result retrieved successfully');
+        return $this->respondWithSecurity(new ResultResource($result), 'Result retrieved successfully');
     }
 
     public function reportsIndex(Request $request)
     {
         $user = auth()->user();
         if (! $user?->hasRole('student')) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $studentId = $this->resolveStudentIdForUser();
         if (! $studentId) {
-            return $this->response->error('Student profile not found', 403);
+            return $this->respondErrorWithSecurity('Student profile not found', 403);
         }
 
         $perPage = (int) $request->query('per_page', 15);
@@ -165,7 +168,7 @@ class ResultController extends BaseController
 
         $reports->setCollection($payload);
 
-        return $this->response->success($reports, 'Reports retrieved successfully');
+        return $this->respondWithSecurity($reports, 'Reports retrieved successfully');
     }
 
     public function publicationPreview(Request $request)
@@ -183,13 +186,13 @@ class ResultController extends BaseController
             auth()->user()?->organization_id
         );
 
-        return $this->response->success($preview, 'Publication preview retrieved successfully');
+        return $this->respondWithSecurity($preview, 'Publication preview retrieved successfully');
     }
 
     public function publicationScopes(Request $request)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $payload = $request->validate([
@@ -203,7 +206,7 @@ class ResultController extends BaseController
             $payload['academic_term_id'] ?? null
         );
 
-        return $this->response->success($scopes->values(), 'Publication scopes retrieved successfully');
+        return $this->respondWithSecurity($scopes->values(), 'Publication scopes retrieved successfully');
     }
 
     /**
@@ -218,7 +221,7 @@ class ResultController extends BaseController
     public function publish(PublishResultsRequest $request)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $publishedBy = auth()->id() ?? 'system';
@@ -233,18 +236,18 @@ class ResultController extends BaseController
         try {
             $count = $this->service->publish($resultIds, $publishedBy);
         } catch (ResultAlreadyPublishedException $exception) {
-            return $this->response->error($exception->getMessage(), 409);
+            return $this->respondErrorWithSecurity($exception->getMessage(), 409);
         } catch (ResultPublicationBlockedException $exception) {
-            return $this->response->error($exception->getMessage(), 422);
+            return $this->respondErrorWithSecurity($exception->getMessage(), 422);
         }
 
-        return $this->response->success(['published' => $count], 'Results published successfully');
+        return $this->respondWithSecurity(['published' => $count], 'Results published successfully');
     }
 
     public function unpublish(Request $request)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $payload = $request->validate([
@@ -254,7 +257,7 @@ class ResultController extends BaseController
 
         $count = $this->service->unpublish($payload['result_ids']);
 
-        return $this->response->success(['unpublished' => $count], 'Results unpublished successfully');
+        return $this->respondWithSecurity(['unpublished' => $count], 'Results unpublished successfully');
     }
 
     public function slip(Request $request)
@@ -275,7 +278,7 @@ class ResultController extends BaseController
         );
 
         if (! $resultSlip) {
-            return $this->response->error('Result not found for the provided token', 404);
+            return $this->respondErrorWithSecurity('Result not found for the provided token', 404);
         }
 
         if ($user?->hasRole('student')) {
@@ -291,7 +294,7 @@ class ResultController extends BaseController
                 ->value('id');
 
             if (! $studentId || (string) ($resultSlip['student']['id'] ?? '') !== (string) $studentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
@@ -309,7 +312,7 @@ class ResultController extends BaseController
                 ->all();
 
             if (empty($childIds) || ! in_array((string) ($resultSlip['student']['id'] ?? ''), array_map('strval', $childIds), true)) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
@@ -319,7 +322,7 @@ class ResultController extends BaseController
             ->orderByDesc('min_score')
             ->get(['id', 'name', 'code', 'description', 'min_score', 'max_score']);
 
-        return $this->response->success([
+        return $this->respondWithSecurity([
             'resultSlip' => $resultSlip,
             'gradeScales' => $gradeScales,
         ], 'Result slip retrieved successfully');
@@ -347,7 +350,7 @@ class ResultController extends BaseController
             ->find($reportId);
 
         if (! $report) {
-            return $this->response->error('Report not found', 404);
+            return $this->respondErrorWithSecurity('Report not found', 404);
         }
 
         // Ownership: student/parent must only access their own report
@@ -364,7 +367,7 @@ class ResultController extends BaseController
                 ->value('id');
 
             if (! $studentId || (string) $report->student_id !== (string) $studentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
@@ -382,13 +385,13 @@ class ResultController extends BaseController
                 ->all();
 
             if (empty($childIds) || ! in_array((string) $report->student_id, array_map('strval', $childIds), true)) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
         $normalizedToken = strtoupper(trim((string) $payload['token']));
         if ($normalizedToken === '' || strtoupper(trim((string) $report->code)) !== $normalizedToken) {
-            return $this->response->error('Invalid token for this report', 403);
+            return $this->respondErrorWithSecurity('Invalid token for this report', 403);
         }
 
         $token = GradebookToken::query()
@@ -407,7 +410,7 @@ class ResultController extends BaseController
             ->first();
 
         if (! $token || ! $token->is_active) {
-            return $this->response->error('Token is not active for this report', 403);
+            return $this->respondErrorWithSecurity('Token is not active for this report', 403);
         }
 
         // Mark token as used once validated for this report scope.
@@ -432,7 +435,7 @@ class ResultController extends BaseController
                 ?? $this->service->publicResultSlip(null, $normalizedToken, $organizationId);
 
             if (! $resultSlip) {
-                return $this->response->error('Result not found for the provided token', 404);
+                return $this->respondErrorWithSecurity('Result not found for the provided token', 404);
             }
 
             $reportCardPayload = $this->normalizeSlipForReportCard($resultSlip);
@@ -448,7 +451,7 @@ class ResultController extends BaseController
             }
         }
 
-        return $this->response->success([
+        return $this->respondWithSecurity([
             'report' => [
                 'id' => $report->id,
                 'payload' => $reportCardPayload,
@@ -474,7 +477,7 @@ class ResultController extends BaseController
     {
         $user = auth()->user();
         if (! $user?->hasRole('student')) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $perPage = (int) $request->query('per_page', 50);
@@ -499,7 +502,7 @@ class ResultController extends BaseController
             ->value('id');
 
         if (! $studentId) {
-            return $this->response->success([], 'No tokens found');
+            return $this->respondWithSecurity([], 'No tokens found');
         }
 
         $tokens = Token::query()
@@ -532,7 +535,7 @@ class ResultController extends BaseController
             'academic_term' => $token->academicTerm ? ['id' => $token->academicTerm->id, 'name' => $token->academicTerm->name] : null,
         ]);
 
-        return $this->response->success($payload, 'Tokens retrieved successfully');
+        return $this->respondWithSecurity($payload, 'Tokens retrieved successfully');
     }
 
     protected function normalizeSlipForReportCard(array $slip): array

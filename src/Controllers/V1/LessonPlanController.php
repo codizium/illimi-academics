@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Models\SchemeOfWork;
 use Illimi\Academics\Models\LessonPlan;
 use Illimi\Academics\Requests\StoreLessonPlanRequest;
@@ -15,6 +16,8 @@ use Illuminate\Http\Request;
 
 class LessonPlanController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected LessonPlanService $service,
         protected CoreJsonResponse $response
@@ -28,7 +31,7 @@ class LessonPlanController extends BaseController
 
         $plans = $this->service->list($filters, $perPage);
 
-        return $this->response->success(LessonPlanResource::collection($plans), 'Lesson Plans retrieved successfully');
+        return $this->respondWithSecurity(LessonPlanResource::collection($plans), 'Lesson Plans retrieved successfully');
     }
 
     public function store(StoreLessonPlanRequest $request)
@@ -50,7 +53,7 @@ class LessonPlanController extends BaseController
 
         $plan = $this->service->create($data);
 
-        return $this->response->success(new LessonPlanResource($plan), 'Lesson Plan created successfully', 201);
+        return $this->respondWithSecurity(new LessonPlanResource($plan), 'Lesson Plan created successfully', 201);
     }
 
     public function show(string $id)
@@ -58,10 +61,10 @@ class LessonPlanController extends BaseController
         $plan = $this->service->findById($id);
 
         if (! $plan) {
-            return $this->response->error('Lesson Plan not found', 404);
+            return $this->respondErrorWithSecurity('Lesson Plan not found', 404);
         }
 
-        return $this->response->success(new LessonPlanResource($plan), 'Lesson Plan retrieved successfully');
+        return $this->respondWithSecurity(new LessonPlanResource($plan), 'Lesson Plan retrieved successfully');
     }
 
     public function update(UpdateLessonPlanRequest $request, string $id)
@@ -73,10 +76,10 @@ class LessonPlanController extends BaseController
         $plan = $this->service->update($id, $request->validated());
 
         if (! $plan) {
-            return $this->response->error('Lesson Plan not found', 404);
+            return $this->respondErrorWithSecurity('Lesson Plan not found', 404);
         }
 
-        return $this->response->success(new LessonPlanResource($plan), 'Lesson Plan updated successfully');
+        return $this->respondWithSecurity(new LessonPlanResource($plan), 'Lesson Plan updated successfully');
     }
 
     public function destroy(string $id)
@@ -88,9 +91,9 @@ class LessonPlanController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Lesson Plan not found', 404);
+            return $this->respondErrorWithSecurity('Lesson Plan not found', 404);
         }
 
-        return $this->response->success([], 'Lesson Plan deleted successfully');
+        return $this->respondWithSecurity([], 'Lesson Plan deleted successfully');
     }
 }

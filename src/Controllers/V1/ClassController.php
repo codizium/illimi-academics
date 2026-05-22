@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Requests\StoreClassRequest;
 use Illimi\Academics\Requests\UpdateClassRequest;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 
 class ClassController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected ClassService $service,
         protected CoreJsonResponse $response
@@ -38,7 +41,7 @@ class ClassController extends BaseController
 
         $classes = $this->service->list($filters, $perPage);
 
-        return $this->response->success(ClassResource::collection($classes), 'Classes retrieved successfully');
+        return $this->respondWithSecurity(ClassResource::collection($classes), 'Classes retrieved successfully');
     }
 
     /**
@@ -57,7 +60,7 @@ class ClassController extends BaseController
 
         event(AcademicEntityChanged::fromModel('academic_class', 'created', $class));
 
-        return $this->response->success(new ClassResource($class), 'Class created successfully', 201);
+        return $this->respondWithSecurity(new ClassResource($class), 'Class created successfully', 201);
     }
 
     public function show(string $id)
@@ -65,10 +68,10 @@ class ClassController extends BaseController
         $class = $this->service->findById($id);
 
         if (! $class) {
-            return $this->response->error('Class not found', 404);
+            return $this->respondErrorWithSecurity('Class not found', 404);
         }
 
-        return $this->response->success(new ClassResource($class), 'Class retrieved successfully');
+        return $this->respondWithSecurity(new ClassResource($class), 'Class retrieved successfully');
     }
 
     public function update(UpdateClassRequest $request, string $id)
@@ -76,12 +79,12 @@ class ClassController extends BaseController
         $class = $this->service->update($id, $request->validated());
 
         if (! $class) {
-            return $this->response->error('Class not found', 404);
+            return $this->respondErrorWithSecurity('Class not found', 404);
         }
 
         event(AcademicEntityChanged::fromModel('academic_class', 'updated', $class));
 
-        return $this->response->success(new ClassResource($class), 'Class updated successfully');
+        return $this->respondWithSecurity(new ClassResource($class), 'Class updated successfully');
     }
 
     public function destroy(string $id)
@@ -90,13 +93,13 @@ class ClassController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Class not found', 404);
+            return $this->respondErrorWithSecurity('Class not found', 404);
         }
 
         if ($class) {
             event(AcademicEntityChanged::fromModel('academic_class', 'deleted', $class));
         }
 
-        return $this->response->success([], 'Class deleted successfully');
+        return $this->respondWithSecurity([], 'Class deleted successfully');
     }
 }

@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Requests\ResolveGradeAppealRequest;
 use Illimi\Academics\Requests\StoreGradeAppealRequest;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 
 class GradeAppealController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected GradeAppealService $service,
         protected CoreJsonResponse $response
@@ -39,7 +42,7 @@ class GradeAppealController extends BaseController
 
         $appeals = $this->service->list($filters, $perPage);
 
-        return $this->response->success(GradeAppealResource::collection($appeals), 'Grade appeals retrieved successfully');
+        return $this->respondWithSecurity(GradeAppealResource::collection($appeals), 'Grade appeals retrieved successfully');
     }
 
     /**
@@ -57,7 +60,7 @@ class GradeAppealController extends BaseController
 
         event(new AcademicEntityChanged('grade_appeal', 'created', $this->appealPayload($appeal)));
 
-        return $this->response->success(new GradeAppealResource($appeal), 'Appeal submitted successfully', 201);
+        return $this->respondWithSecurity(new GradeAppealResource($appeal), 'Appeal submitted successfully', 201);
     }
 
     public function show(string $id)
@@ -65,10 +68,10 @@ class GradeAppealController extends BaseController
         $appeal = $this->service->findById($id);
 
         if (! $appeal) {
-            return $this->response->error('Appeal not found', 404);
+            return $this->respondErrorWithSecurity('Appeal not found', 404);
         }
 
-        return $this->response->success(new GradeAppealResource($appeal), 'Appeal retrieved successfully');
+        return $this->respondWithSecurity(new GradeAppealResource($appeal), 'Appeal retrieved successfully');
     }
 
     /**
@@ -87,12 +90,12 @@ class GradeAppealController extends BaseController
         $appeal = $this->service->resolve($id, $request->validated(), $resolvedBy);
 
         if (! $appeal) {
-            return $this->response->error('Appeal not found', 404);
+            return $this->respondErrorWithSecurity('Appeal not found', 404);
         }
 
         event(new AcademicEntityChanged('grade_appeal', 'updated', $this->appealPayload($appeal)));
 
-        return $this->response->success(new GradeAppealResource($appeal), 'Appeal resolved successfully');
+        return $this->respondWithSecurity(new GradeAppealResource($appeal), 'Appeal resolved successfully');
     }
 
     public function destroy(string $id)
@@ -101,14 +104,14 @@ class GradeAppealController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Appeal not found', 404);
+            return $this->respondErrorWithSecurity('Appeal not found', 404);
         }
 
         if ($appeal) {
             event(new AcademicEntityChanged('grade_appeal', 'deleted', $this->appealPayload($appeal)));
         }
 
-        return $this->response->success([], 'Appeal deleted successfully');
+        return $this->respondWithSecurity([], 'Appeal deleted successfully');
     }
 
     protected function appealPayload(object $appeal): array

@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Resources\ExamAttemptResource;
 use Illimi\Academics\Services\ExamService;
 use Illuminate\Http\Request;
@@ -11,6 +12,8 @@ use Illimi\Students\Models\Student;
 
 class ExamAttemptController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected ExamService $service,
         protected CoreJsonResponse $response
@@ -40,12 +43,12 @@ class ExamAttemptController extends BaseController
         ], fn ($value) => $value !== null && $value !== '');
 
         if ($user?->hasRole('student') && ! $studentIdFromUser) {
-            return $this->response->error('Student profile not found', 403);
+            return $this->respondErrorWithSecurity('Student profile not found', 403);
         }
 
         $attempts = $this->service->listAttempts($filters, $perPage);
 
-        return $this->response->success(ExamAttemptResource::collection($attempts), 'Exam attempts retrieved successfully');
+        return $this->respondWithSecurity(ExamAttemptResource::collection($attempts), 'Exam attempts retrieved successfully');
     }
 
     protected function resolveStudentIdForUser(): ?string

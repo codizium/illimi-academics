@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\AcademicYear;
 use Illimi\Academics\Requests\StoreAcademicYearRequest;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Session;
 
 class AcademicYearController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected AcademicYearService $service,
         protected CoreJsonResponse $response
@@ -40,7 +43,7 @@ class AcademicYearController extends BaseController
 
         $years = $this->service->list($filters, $perPage);
 
-        return $this->response->success(AcademicYearResource::collection($years), 'Academic years retrieved successfully');
+        return $this->respondWithSecurity(AcademicYearResource::collection($years), 'Academic years retrieved successfully');
     }
 
     /**
@@ -59,7 +62,7 @@ class AcademicYearController extends BaseController
 
         event(AcademicEntityChanged::fromModel('academic_year', 'created', $year));
 
-        return $this->response->success(new AcademicYearResource($year), 'Academic year created successfully', 201);
+        return $this->respondWithSecurity(new AcademicYearResource($year), 'Academic year created successfully', 201);
     }
 
     /**
@@ -76,10 +79,10 @@ class AcademicYearController extends BaseController
         $year = $this->service->findById($id);
 
         if (! $year) {
-            return $this->response->error('Academic year not found', 404);
+            return $this->respondErrorWithSecurity('Academic year not found', 404);
         }
 
-        return $this->response->success(new AcademicYearResource($year), 'Academic year retrieved successfully');
+        return $this->respondWithSecurity(new AcademicYearResource($year), 'Academic year retrieved successfully');
     }
 
     /**
@@ -97,7 +100,7 @@ class AcademicYearController extends BaseController
         $year = $this->service->update($id, $request->validated());
 
         if (! $year) {
-            return $this->response->error('Academic year not found', 404);
+            return $this->respondErrorWithSecurity('Academic year not found', 404);
         }
 
         $year = $this->service->findById($year->id) ?? $year;
@@ -108,7 +111,7 @@ class AcademicYearController extends BaseController
             'end_date' => $existing?->end_date?->toIso8601String(),
         ]));
 
-        return $this->response->success(new AcademicYearResource($year), 'Academic year updated successfully');
+        return $this->respondWithSecurity(new AcademicYearResource($year), 'Academic year updated successfully');
     }
 
     public function destroy(string $id)
@@ -117,14 +120,14 @@ class AcademicYearController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Academic year not found', 404);
+            return $this->respondErrorWithSecurity('Academic year not found', 404);
         }
 
         if ($year) {
             event(AcademicEntityChanged::fromModel('academic_year', 'deleted', $year));
         }
 
-        return $this->response->success([], 'Academic year deleted successfully');
+        return $this->respondWithSecurity([], 'Academic year deleted successfully');
     }
 
     public function changeAcademicYear(Request $request)
@@ -133,12 +136,12 @@ class AcademicYearController extends BaseController
         $academicYear = AcademicYear::findOrFail($request->id);
 
         // if ($academicYear->terms->count() <= 0) {
-        //     return $this->response->error("Action failed, Academic year has no 'terms' ");
+        //     return $this->respondErrorWithSecurity("Action failed, Academic year has no 'terms' ");
         // }
 
         app()->instance(AcademicYear::class, $academicYear);
         Session::put('academic_year', $academicYear);
 
-        return $this->response->success(new AcademicYearResource($academicYear), 'Term change successfully');
+        return $this->respondWithSecurity(new AcademicYearResource($academicYear), 'Term change successfully');
     }
 }

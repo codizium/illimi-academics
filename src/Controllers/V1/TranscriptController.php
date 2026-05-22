@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Requests\GenerateTranscriptRequest;
 use Illimi\Academics\Resources\TranscriptResource;
 use Illimi\Academics\Services\TranscriptService;
@@ -12,6 +13,8 @@ use Illimi\Students\Models\Student;
 
 class TranscriptController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected TranscriptService $service,
         protected CoreJsonResponse $response
@@ -32,7 +35,7 @@ class TranscriptController extends BaseController
         if ($user?->hasRole('student')) {
             $ownStudentId = $this->resolveStudentIdForUser();
             if (! $ownStudentId || (string) $studentId !== (string) $ownStudentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
@@ -40,16 +43,16 @@ class TranscriptController extends BaseController
         $term = $request->query('term');
 
         if (! $academicSession) {
-            return $this->response->error('academic_session query parameter is required', 422);
+            return $this->respondErrorWithSecurity('academic_session query parameter is required', 422);
         }
 
         $transcript = $this->service->getTranscript($studentId, $academicSession, $term);
 
         if (! $transcript) {
-            return $this->response->error('Transcript not found', 404);
+            return $this->respondErrorWithSecurity('Transcript not found', 404);
         }
 
-        return $this->response->success(new TranscriptResource($transcript), 'Transcript retrieved successfully');
+        return $this->respondWithSecurity(new TranscriptResource($transcript), 'Transcript retrieved successfully');
     }
 
     /**
@@ -64,14 +67,14 @@ class TranscriptController extends BaseController
     public function generate(GenerateTranscriptRequest $request, string $studentId)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $payload = $request->validated();
 
         $transcript = $this->service->generateTranscript($studentId, $payload['academic_session'], $payload['term'] ?? null);
 
-        return $this->response->success(new TranscriptResource($transcript), 'Transcript generated successfully', 201);
+        return $this->respondWithSecurity(new TranscriptResource($transcript), 'Transcript generated successfully', 201);
     }
 
     protected function resolveStudentIdForUser(): ?string

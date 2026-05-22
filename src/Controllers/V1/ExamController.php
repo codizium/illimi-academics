@@ -4,6 +4,7 @@ namespace Illimi\Academics\Controllers\V1;
 
 use Codizium\Core\Controllers\BaseController;
 use Codizium\Core\Helpers\CoreJsonResponse;
+use Codizium\Core\Traits\SecureResponse;
 use Illimi\Academics\Events\AcademicEntityChanged;
 use Illimi\Academics\Models\Exam;
 use Illimi\Academics\Requests\StartExamRequest;
@@ -18,6 +19,8 @@ use Illimi\Students\Models\Student;
 
 class ExamController extends BaseController
 {
+    use SecureResponse;
+
     public function __construct(
         protected ExamService $service,
         protected CoreJsonResponse $response
@@ -46,7 +49,7 @@ class ExamController extends BaseController
 
         $exams = $this->service->list($filters, $perPage);
 
-        return $this->response->success(ExamResource::collection($exams), 'Exams retrieved successfully');
+        return $this->respondWithSecurity(ExamResource::collection($exams), 'Exams retrieved successfully');
     }
 
     /**
@@ -67,7 +70,7 @@ class ExamController extends BaseController
 
         event(new AcademicEntityChanged('exam', 'created', $this->examPayload($exam)));
 
-        return $this->response->success(new ExamResource($exam), 'Exam created successfully', 201);
+        return $this->respondWithSecurity(new ExamResource($exam), 'Exam created successfully', 201);
     }
 
     public function show(string $id)
@@ -75,10 +78,10 @@ class ExamController extends BaseController
         $exam = $this->service->findById($id);
 
         if (! $exam) {
-            return $this->response->error('Exam not found', 404);
+            return $this->respondErrorWithSecurity('Exam not found', 404);
         }
 
-        return $this->response->success(new ExamResource($exam), 'Exam retrieved successfully');
+        return $this->respondWithSecurity(new ExamResource($exam), 'Exam retrieved successfully');
     }
 
     public function update(UpdateExamRequest $request, string $id)
@@ -90,7 +93,7 @@ class ExamController extends BaseController
         $exam = $this->service->update($id, $request->validated());
 
         if (! $exam) {
-            return $this->response->error('Exam not found', 404);
+            return $this->respondErrorWithSecurity('Exam not found', 404);
         }
 
         event(new AcademicEntityChanged('exam', 'updated', array_merge(
@@ -98,7 +101,7 @@ class ExamController extends BaseController
             ['previous_status' => $existing?->status?->value ?? $existing?->status]
         )));
 
-        return $this->response->success(new ExamResource($exam), 'Exam updated successfully');
+        return $this->respondWithSecurity(new ExamResource($exam), 'Exam updated successfully');
     }
 
     public function destroy(string $id)
@@ -110,14 +113,14 @@ class ExamController extends BaseController
         $deleted = $this->service->delete($id);
 
         if (! $deleted) {
-            return $this->response->error('Exam not found', 404);
+            return $this->respondErrorWithSecurity('Exam not found', 404);
         }
 
         if ($exam) {
             event(new AcademicEntityChanged('exam', 'deleted', $this->examPayload($exam)));
         }
 
-        return $this->response->success([], 'Exam deleted successfully');
+        return $this->respondWithSecurity([], 'Exam deleted successfully');
     }
 
     /**
@@ -137,7 +140,7 @@ class ExamController extends BaseController
         if ($user?->hasRole('student')) {
             $ownStudentId = $this->resolveStudentIdForUser();
             if (! $ownStudentId || (string) $payload['student_id'] !== (string) $ownStudentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
@@ -146,7 +149,7 @@ class ExamController extends BaseController
             'browser_info' => $payload['browser_info'] ?? null,
         ]);
 
-        return $this->response->success(new ExamAttemptResource($attempt), 'Exam started successfully');
+        return $this->respondWithSecurity(new ExamAttemptResource($attempt), 'Exam started successfully');
     }
 
     /**
@@ -166,13 +169,13 @@ class ExamController extends BaseController
         if ($user?->hasRole('student')) {
             $ownStudentId = $this->resolveStudentIdForUser();
             if (! $ownStudentId || (string) $payload['student_id'] !== (string) $ownStudentId) {
-                return $this->response->error('Not allowed', 403);
+                return $this->respondErrorWithSecurity('Not allowed', 403);
             }
         }
 
         $attempt = $this->service->submitExam($id, $payload['student_id'], $payload['answers']);
 
-        return $this->response->success(new ExamAttemptResource($attempt), 'Exam submitted successfully');
+        return $this->respondWithSecurity(new ExamAttemptResource($attempt), 'Exam submitted successfully');
     }
 
     /**
@@ -187,13 +190,13 @@ class ExamController extends BaseController
     public function results(Request $request, string $id)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal', 'teacher'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $perPage = (int) $request->query('per_page', 15);
         $attempts = $this->service->getResults($id, $perPage);
 
-        return $this->response->success(ExamAttemptResource::collection($attempts), 'Exam results retrieved successfully');
+        return $this->respondWithSecurity(ExamAttemptResource::collection($attempts), 'Exam results retrieved successfully');
     }
 
     /**
@@ -208,7 +211,7 @@ class ExamController extends BaseController
     public function itemAnalysis(string $id)
     {
         if (! auth()->user()?->hasAnyRole(['admin', 'super-admin', 'principal', 'teacher'])) {
-            return $this->response->error('Not allowed', 403);
+            return $this->respondErrorWithSecurity('Not allowed', 403);
         }
 
         $exam = $this->service->findById($id);
@@ -217,7 +220,7 @@ class ExamController extends BaseController
         }
         $analysis = $this->service->getItemAnalysis($id);
 
-        return $this->response->success($analysis, 'Item analysis retrieved successfully');
+        return $this->respondWithSecurity($analysis, 'Item analysis retrieved successfully');
     }
 
     protected function resolveStudentIdForUser(): ?string
