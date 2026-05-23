@@ -68,6 +68,9 @@ Route::prefix('api/v1/academics')->middleware(['api', 'auth:sanctum'])->group(fu
         Route::post('results/publish', [ResultController::class, 'publish'])->name('v1.academics.results.publish');
         Route::post('results/unpublish', [ResultController::class, 'unpublish'])->name('v1.academics.results.unpublish');
 
+        Route::get('settings/automation', [\Illimi\Academics\Controllers\V1\AcademicAutomationSettingsController::class, 'show'])->name('v1.academics.settings.automation.show');
+        Route::post('settings/automation', [\Illimi\Academics\Controllers\V1\AcademicAutomationSettingsController::class, 'update'])->name('v1.academics.settings.automation.update');
+
         Route::get('settings/result-slip', [ResultSlipSettingsController::class, 'show'])->name('v1.academics.settings.result_slip.show');
         Route::post('settings/result-slip', [ResultSlipSettingsController::class, 'update'])->name('v1.academics.settings.result_slip.update');
         Route::post('settings/result-slip/preview-comment', [ResultSlipSettingsController::class, 'previewComment'])->name('v1.academics.settings.result_slip.preview_comment');

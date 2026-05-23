@@ -38,6 +38,7 @@ class ExamController extends BaseController
     public function index(Request $request)
     {
         $this->authorize('viewAny', Exam::class);
+        $user = $request->user();
         $perPage = (int) $request->query('per_page', 15);
         $filters = array_filter([
             'class_id' => $request->query('class_id'),
@@ -46,6 +47,19 @@ class ExamController extends BaseController
             'term' => $request->query('term'),
             'status' => $request->query('status'),
         ], fn ($value) => $value !== null && $value !== '');
+
+        // Student safety: only list exams for the student's enrolled class unless staff.
+        if ($user?->hasRole('student')) {
+            $studentClassId = $user->student?->class_id;
+            if ($studentClassId) {
+                $filters['class_id'] = $studentClassId;
+            }
+
+            // Default: hide cancelled exams from students unless explicitly requested.
+            if (empty($filters['status'])) {
+                $filters['status'] = ['scheduled', 'ongoing', 'completed'];
+            }
+        }
 
         $exams = $this->service->list($filters, $perPage);
 
@@ -80,6 +94,8 @@ class ExamController extends BaseController
         if (! $exam) {
             return $this->respondErrorWithSecurity('Exam not found', 404);
         }
+
+        $this->authorize('view', $exam);
 
         return $this->respondWithSecurity(new ExamResource($exam), 'Exam retrieved successfully');
     }

@@ -38,7 +38,12 @@ class ExamService
         }
 
         if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
+            $status = $filters['status'];
+            if (is_array($status)) {
+                $query->whereIn('status', $status);
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         return $query->latest()->paginate($perPage);

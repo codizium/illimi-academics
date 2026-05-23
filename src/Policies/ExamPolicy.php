@@ -13,7 +13,15 @@ class ExamPolicy
 
     public function viewAny($user): bool
     {
-        return $user && method_exists($user, 'hasAnyRole') && $user->hasAnyRole(self::STAFF_ROLES);
+        if (! $user) {
+            return false;
+        }
+
+        if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(self::STAFF_ROLES)) {
+            return true;
+        }
+
+        return method_exists($user, 'hasRole') && $user->hasRole('student');
     }
 
     public function view($user, Exam $exam): bool
