@@ -8,11 +8,7 @@ class GradeScaleWebController extends AcademicsWebController
 {
     public function index()
     {
-        $gradeScales = $this->queryFor(GradeScale::class)
-            ->orderByDesc('is_default')
-            ->orderBy('name')
-            ->get();
-
-        return view('illimi-academics::pages.grade-scales', compact('gradeScales'));
+        // The old Blade screen was retired; this feature now lives elsewhere in the portal.
+        return redirect()->to(route('academics.settings', ['tab' => 'scales']));
     }
 }

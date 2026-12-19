@@ -29,7 +29,9 @@ Route::middleware(['web'])
     ->name('academics.')
     ->group(function () {
         Route::get('/result-check', [ResultWebController::class, 'check'])->name('results.check');
-        Route::get('/result-check/view', [ResultWebController::class, 'showCheck'])->name('results.check.view');
+        Route::get('/result-check/view', [ResultWebController::class, 'showCheck'])
+            ->middleware('core.throttle:20,1,endpoint')
+            ->name('results.check.view');
     });
 
 Route::middleware(['web', 'auth'])

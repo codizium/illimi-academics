@@ -53,35 +53,7 @@ class GradebookWebController extends AcademicsWebController
 
     public function create()
     {
-        $students = collect();
-        $subjects = $this->queryFor(Subject::class)->orderBy('name')->get(['id', 'name']);
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get(['id', 'name']);
-        $components = GradeComponentEnum::cases();
-        $weightings = config('illimi-academics.default_weightings', []);
-
-        $academicYears = $this->queryFor(AcademicYear::class)
-            ->orderByDesc('start_date')
-            ->get(['id', 'name', 'status']);
-        $academicTerms = $this->queryFor(AcademicTerm::class)
-            ->orderByDesc('start_date')
-            ->get(['id', 'name', 'status', 'academic_year_id']);
-        $period = $this->selectedAcademicPeriod();
-        $activeYear = $academicYears->firstWhere('id', $period['selectedAcademicYearId']) ?? $academicYears->firstWhere('status', 'active') ?? $academicYears->first();
-        $activeTerm = $academicTerms->firstWhere('id', $period['selectedAcademicTermId']) ?? ($activeYear
-            ? ($academicTerms->where('academic_year_id', $activeYear->id)->firstWhere('status', 'active')
-                ?? $academicTerms->where('academic_year_id', $activeYear->id)->first())
-            : null);
-
-        return Inertia::render('Academics/Gradebook/Add', compact(
-            'students',
-            'subjects',
-            'classes',
-            'components',
-            'weightings',
-            'academicYears',
-            'academicTerms',
-            'activeYear',
-            'activeTerm'
-        ));
+        // The old Blade screen was retired; this feature now lives elsewhere in the portal.
+        return redirect()->to(route('academics.gradebook.index'));
     }
 }

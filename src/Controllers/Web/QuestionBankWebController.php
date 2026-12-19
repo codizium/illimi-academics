@@ -10,28 +10,13 @@ class QuestionBankWebController extends AcademicsWebController
 {
     public function index()
     {
-        $questionBanks = $this->queryFor(QuestionBank::class)
-            ->with(['subject', 'academicClass'])
-            ->withCount('questions')
-            ->latest()
-            ->get();
-        $subjects = $this->queryFor(Subject::class)
-            ->with(['classes' => fn ($query) => $query->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
-
-        return view('illimi-academics::pages.question-banks', compact('questionBanks', 'subjects', 'classes'));
+        // The old Blade screen was retired; this feature now lives elsewhere in the portal.
+        return redirect()->to(\Illuminate\Support\Facades\Route::has('cbt.admin.question-banks.index') ? route('cbt.admin.question-banks.index') : route('academics.dashboard'));
     }
 
     public function create()
     {
-        $subjects = $this->queryFor(Subject::class)
-            ->with(['classes' => fn ($query) => $query->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-        $classes = $this->queryFor(AcademicClass::class)->orderBy('name')->get();
-
-        return view('illimi-academics::pages.question-bank-add', compact('subjects', 'classes'));
+        // The old Blade screen was retired; this feature now lives elsewhere in the portal.
+        return redirect()->to(\Illuminate\Support\Facades\Route::has('cbt.admin.question-banks.index') ? route('cbt.admin.question-banks.index') : route('academics.dashboard'));
     }
 }
